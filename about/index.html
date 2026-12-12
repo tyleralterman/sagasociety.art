@@ -1,13 +1,25 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en"><head><meta charset="utf-8">
 <base href="/" data-hosted>
-<meta property="og:title" content="SAGA: the Society for the Advancement of Games as Art">
-<meta property="og:image" content="https://sagasociety.art/thumb.jpg">
-<meta property="og:url" content="https://sagasociety.art/">
+<meta name="description" content="Meet Tyler, who runs SAGA, and ask him anything about the club: what you will make, whether you need to code, and when and where we meet.">
+<link rel="canonical" href="https://sagasociety.art/about/">
+<meta name="theme-color" content="#0d0a14">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SAGA">
+<meta property="og:title" content="About · SAGA">
+<meta property="og:description" content="Meet Tyler, who runs SAGA, and ask him anything about the club: what you will make, whether you need to code, and when and where we meet.">
+<meta property="og:url" content="https://sagasociety.art/about/">
+<meta property="og:image" content="https://sagasociety.art/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/thumb.jpg">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SAGA: the Society for the Advancement of Games as Art</title><link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" as="image" href="/img/bg_labyrinth.webp" fetchpriority="high">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "EventSeries", "name": "SAGA: the Society for the Advancement of Games as Art", "description": "SAGA is a post-code club in Brooklyn for people exploring games as art, using generative AI to turn wild visions into playable demos. Thursdays 6:30\u20138:30pm, Jan 21 \u2013 Mar 4, 2027, at Fractal Campus.", "url": "https://sagasociety.art/", "image": "https://sagasociety.art/og.jpg", "startDate": "2027-01-21T18:30:00-05:00", "endDate": "2027-03-04T20:30:00-05:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "Fractal Campus", "address": {"@type": "PostalAddress", "streetAddress": "111 Conselyea St", "addressLocality": "Brooklyn", "addressRegion": "NY", "addressCountry": "US"}}, "organizer": {"@type": "Organization", "name": "SAGA", "url": "https://sagasociety.art/"}}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About · SAGA</title>
 <meta name="claude:search" content="The website of SAGA, a club about games as art, built as a playable painted game screen. Visitors walk through painted openings between four realms: a plaza with the club's details, a labyrinth where its teacher talks with you, a desert for the manifesto, and rooftops where you apply.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
@@ -230,9 +242,10 @@ a.lk{color:inherit;text-decoration:underline;text-decoration-color:rgba(233,201,
 .tdog .wg{transform-origin:42% 27%;animation:flap 7.5s linear infinite 2.5s}
 @keyframes rustle{0%,84%,100%{transform:none}86%{transform:translateY(-3%) scale(1.07,.94)}88%{transform:translateY(-5%) rotate(-5deg) scale(1.03)}90%{transform:translateY(-2%) rotate(4deg)}92%{transform:rotate(-3deg) scale(1.06,.95)}94%{transform:rotate(2deg)}96%{transform:none}}
 @keyframes flap{0%,85%,97%,100%{transform:none}87%{transform:rotate(62deg)}88.5%{transform:rotate(12deg)}90%{transform:rotate(66deg)}91.5%{transform:rotate(14deg)}93%{transform:rotate(48deg)}95%{transform:rotate(6deg)}}
+.content:focus{outline:none}
 @media(prefers-reduced-motion:reduce){.tdog .bb,.tdog .wg{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body>
+</style></head><body><noscript><div style="max-width:640px;margin:40px auto;padding:0 20px;color:#f6eedb;font:18px/1.6 Georgia,serif"><h1>SAGA</h1><p><em>the Society for the Advancement of Games as Art</em></p><p>SAGA is a post-code club for people exploring the potential of games as art. We explore generative AI as a tool for even nontechnical amateurs to beam their wild visions directly into the computer. By the end of the semester, you will have built and showcased a playable demo.</p><p><b>When:</b> Thursdays, 6:30–8:30pm<br><b>Dates:</b> Jan 21 – Mar 4, 2027 · 6 sessions · no class Feb 11<br><b>Where:</b> Fractal Campus, 111 Conselyea St, Brooklyn</p><p><a style="color:#f3d79a" href="https://docs.google.com/forms/d/e/1FAIpQLSdmv2FNLd2ZzMbSUiTaM2xPZpl-r_8BUcrkXvaBYgb3ugansA/viewform">Apply here</a>. This site is a painted game; turn on JavaScript to walk through it.</p></div></noscript>
 <div id="view" aria-live="polite"></div>
 <nav id="hud" aria-label="Realms"></nav>
 <script>
@@ -516,12 +529,12 @@ function go(id,from){
   if(HOSTED){const pth=id==='home'?'/':'/'+id+'/';if(location.pathname!==pth||location.hash)history.pushState(null,'',pth)}
   else if(location.hash.slice(1)!==(id==='home'?'':id))history.pushState(null,'',id==='home'?location.pathname+location.search:'#'+id);
   const old=view.querySelector('.scene'),nx=build(id);nx.classList.add('entering');
-  const swap=()=>{old&&old.remove();view.appendChild(nx);cur=id;setHud();layout(nx);requestAnimationFrame(()=>requestAnimationFrame(()=>nx.classList.remove('entering')));document.title=id==='home'?'SAGA: the Society for the Advancement of Games as Art':`SAGA: ${LABEL[id]}`;setTimeout(()=>busy=false,500)};
+  const swap=()=>{const kb=old&&document.activeElement&&document.activeElement!==document.body&&document.activeElement.matches(':focus-visible');old&&old.remove();view.appendChild(nx);cur=id;setHud();layout(nx);if(kb){const c=nx.querySelector('.content');if(c){c.tabIndex=-1;c.focus({preventScroll:true})}}requestAnimationFrame(()=>requestAnimationFrame(()=>nx.classList.remove('entering')));document.title=id==='home'?'SAGA: the Society for the Advancement of Games as Art':`SAGA: ${LABEL[id]}`;setTimeout(()=>busy=false,500)};
   if(old&&from){const st=old.querySelector('.stage');st.style.transformOrigin=`${from[0]*100}% ${from[1]*100}%`;st.style.transform='scale(2.4)';old.classList.add('leaving');setTimeout(swap,650)}
   else if(old){old.classList.add('leaving');setTimeout(swap,450)}else swap();
 }
 const HOSTED=!!document.querySelector('base[data-hosted]');
-const route=()=>{let h=location.hash.slice(1);if(h==='plaza')h='home';if(HOSTED&&!h)h=location.pathname.replace(/^\/+|\/+$/g,'');go(R[h]?h:'home')};
+const route=()=>{let h=location.hash.slice(1);if(h==='plaza')h='home';if(HOSTED&&!h){h=location.pathname.replace(/^\/+|\/+$/g,'');if(h&&!R[h]){history.replaceState(null,'','/');h='home'}}go(R[h]?h:'home')};
 addEventListener('popstate',route);addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const a=e.target.closest('a.lk');if(!a||document.body.classList.contains('editing'))return;const u=a.getAttribute('href');if(!u.startsWith('#'))return;e.preventDefault();let r=u.slice(1)||'home';if(r==='plaza')r='home';if(R[r])go(r)});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const sc=view.querySelector('.scene');if(!sc)return;if(isNarrow()!==N)rebuild();else layout(sc)},120)});
