@@ -243,7 +243,15 @@ a.lk{color:inherit;text-decoration:underline;text-decoration-color:rgba(233,201,
 @keyframes rustle{0%,84%,100%{transform:none}86%{transform:translateY(-3%) scale(1.07,.94)}88%{transform:translateY(-5%) rotate(-5deg) scale(1.03)}90%{transform:translateY(-2%) rotate(4deg)}92%{transform:rotate(-3deg) scale(1.06,.95)}94%{transform:rotate(2deg)}96%{transform:none}}
 @keyframes flap{0%,85%,97%,100%{transform:none}87%{transform:rotate(62deg)}88.5%{transform:rotate(12deg)}90%{transform:rotate(66deg)}91.5%{transform:rotate(14deg)}93%{transform:rotate(48deg)}95%{transform:rotate(6deg)}}
 .content:focus{outline:none}
-@media(prefers-reduced-motion:reduce){.tdog .bb,.tdog .wg{animation:none}}
+.tdog .brow{position:absolute;left:39.564%;top:16.915%;width:7.225%;height:2.097%;transform-origin:20% 80%}
+.tdog .me-hit{position:absolute;left:18%;top:9%;width:64%;height:72%;pointer-events:auto;cursor:default}
+.tdog .perch{pointer-events:auto}
+.tdog.quirk .brow{animation:quirk 1.3s cubic-bezier(.3,1.4,.5,1)}
+@keyframes quirk{0%,100%{transform:none}14%,70%{transform:translateY(-46%) rotate(-6deg)}22%{transform:translateY(-54%) rotate(-7deg)}}
+.tdog.poke .bb{animation:rustle1 1s ease-in-out}.tdog.poke .wg{animation:flap1 1s linear}
+@keyframes rustle1{0%,100%{transform:none}15%{transform:translateY(-3%) scale(1.07,.94)}32%{transform:translateY(-5%) rotate(-5deg) scale(1.03)}48%{transform:translateY(-2%) rotate(4deg)}65%{transform:rotate(-3deg) scale(1.06,.95)}82%{transform:rotate(2deg)}}
+@keyframes flap1{0%,100%{transform:none}12%{transform:rotate(62deg)}25%{transform:rotate(12deg)}38%{transform:rotate(66deg)}50%{transform:rotate(14deg)}64%{transform:rotate(48deg)}80%{transform:rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.tdog .bb,.tdog .wg,.tdog.quirk .brow{animation:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><noscript><div style="max-width:640px;margin:40px auto;padding:0 20px;color:#f6eedb;font:18px/1.6 Georgia,serif"><h1>SAGA</h1><p><em>the Society for the Advancement of Games as Art</em></p><p>SAGA is a post-code club for people exploring the potential of games as art. We explore generative AI as a tool for even nontechnical amateurs to beam their wild visions directly into the computer. By the end of the semester, you will have built and showcased a playable demo.</p><p><b>When:</b> Thursdays, 6:30–8:30pm<br><b>Dates:</b> Jan 21 – Mar 4, 2027 · 6 sessions · no class Feb 11<br><b>Where:</b> Fractal Campus, 111 Conselyea St, Brooklyn</p><p><a style="color:#f3d79a" href="https://docs.google.com/forms/d/e/1FAIpQLSdmv2FNLd2ZzMbSUiTaM2xPZpl-r_8BUcrkXvaBYgb3ugansA/viewform">Apply here</a>. This site is a painted game; turn on JavaScript to walk through it.</p></div></noscript>
 <div id="view" aria-live="polite"></div>
@@ -378,7 +386,7 @@ function build(id){
   if(id==='home')c=N?homeNarrowHTML():homeHTML();
   if(id==='manifesto')c=maniHTML().replace('panel mani',N?'panel mani sheet':'panel mani');
   if(id==='apply')c=applyHTML().replace('panel apply',N?'panel apply sheet drawer peek':'panel apply').replace('<h2 data-t','<h2 class="pk" data-t');
-  if(id==='about'){const t=`<div class="tdog" role="img" aria-label="T-Dog in a yellow suit, sitting in a director's chair, with a small rainbow bird perched on his head"><img src="img/tdog_perch.webp" alt=""><span class="perch"><span class="bb"><img src="img/bird_body.webp" alt=""><img class="wg" src="img/bird_wing.webp" alt=""></span></span></div>`,k=`<div class="content panel talk fade${N?' sheet':''}"><div class="who">${E('about.name')}</div><div class="line"></div><div class="opts"></div></div>`;
+  if(id==='about'){const t=`<div class="tdog" role="img" aria-label="T-Dog in a yellow suit, sitting in a director's chair, with a small rainbow bird perched on his head"><img src="img/tdog_perch_nobrow.webp" alt=""><img class="brow" src="img/brow_r.png" alt=""><span class="me-hit"></span><span class="perch"><span class="bb"><img src="img/bird_body.webp" alt=""><img class="wg" src="img/bird_wing.webp" alt=""></span></span></div>`,k=`<div class="content panel talk fade${N?' sheet':''}"><div class="who">${E('about.name')}</div><div class="line"></div><div class="opts"></div></div>`;
     h+=`<div class="shadow"></div>`+t;c=k}
   if(N)u+=c;else h+=c;
   r.ways.forEach((w,i)=>{h+=`<button class="sign${w.hang?' hang':''}" data-i="${i}" data-x="${w.sign[0]}" data-y="${w.sign[1]}" style="--pole:${w.pole||8}cqh" aria-label="Go to ${esc(LABEL[w.to])}"><span class="plate"><span class="ar l">‹</span>${esc(LABEL[w.to])}<span class="ar r">›</span></span><span class="pole"></span></button>`});
@@ -535,6 +543,7 @@ function go(id,from){
 }
 const HOSTED=!!document.querySelector('base[data-hosted]');
 const route=()=>{let h=location.hash.slice(1);if(h==='plaza')h='home';if(HOSTED&&!h){h=location.pathname.replace(/^\/+|\/+$/g,'');if(h&&!R[h]){history.replaceState(null,'','/');h='home'}}go(R[h]?h:'home')};
+document.addEventListener('pointerover',e=>{const t=e.target.closest&&e.target.closest('.tdog .perch,.tdog .me-hit');if(!t)return;const d=t.closest('.tdog'),c=t.classList.contains('perch')?'poke':'quirk';if(d.classList.contains(c))return;d.classList.add(c);setTimeout(()=>d.classList.remove(c),c==='poke'?1000:1300)});
 addEventListener('popstate',route);addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const a=e.target.closest('a.lk');if(!a||document.body.classList.contains('editing'))return;const u=a.getAttribute('href');if(!u.startsWith('#'))return;e.preventDefault();let r=u.slice(1)||'home';if(r==='plaza')r='home';if(R[r])go(r)});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const sc=view.querySelector('.scene');if(!sc)return;if(isNarrow()!==N)rebuild();else layout(sc)},120)});
