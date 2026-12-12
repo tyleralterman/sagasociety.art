@@ -371,7 +371,7 @@ function talk(box,id,step=0){
   line.onclick=()=>{if(!done)finish()};
 }
 addEventListener('saga-layout',()=>{const sc=view.querySelector('.scene');sc&&layout(sc)});
-let cur=null,busy=false,N=false,armOn=localStorage.getItem('saga-arm')!=='off';
+let cur=null,busy=false,N=false,armOn=true;
 const isNarrow=()=>innerWidth<820||innerHeight<560||innerWidth/innerHeight<1.2;
 function size(st,z=1){const s=Math.max(innerWidth/16,innerHeight/9)*z;st.style.setProperty('--w',16*s+'px');st.style.setProperty('--h',9*s+'px')}
 const AR=924/692,TIP={x:.8,y:.26};
@@ -530,7 +530,7 @@ function pannable(sc,st,ui,r){
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   st.addEventListener('click',e=>{if(st._dragged&&performance.now()-st._dragged<250){e.stopPropagation();e.preventDefault()}},true);
 }
-function setHud(){hud.innerHTML=`<button class="hand${armOn?'':' off'}" title="${armOn?'Hide':'Show'} your hand" aria-label="${armOn?'Hide':'Show'} your hand" aria-pressed="${armOn}">✋</button>`}
+function setHud(){hud.innerHTML=''}
 hud.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('hand')){armOn=!armOn;localStorage.setItem('saga-arm',armOn?'on':'off');setHud();rebuild();return}
   const sc=view.querySelector('.scene'),arm=sc&&sc.querySelector('.arm');if(arm&&b.dataset.to!==cur){arm.classList.add('push')}go(b.dataset.to)};
