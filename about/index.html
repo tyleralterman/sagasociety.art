@@ -586,6 +586,11 @@ function convEditor(body,dirty){const d=document.createElement('details');d.open
     add.onclick=()=>{CONV.items.push({id:'q'+Date.now().toString(36),q:'A new question?',a:['Your answer.'],media:[]});render();changed();setTimeout(()=>{const l=d.querySelector('.qcard:last-of-type textarea');l&&(l.focus(),l.select())},50)};
     d.append(add)};
   render()}
+const txOut=()=>{const out={};Object.keys(TX0).forEach(k=>{if(TX[k]!==TX0[k])out[k]=TX[k]});return out};
+const DRAFT='saga-draft';
+const putDraft=()=>{try{localStorage.setItem(DRAFT,JSON.stringify({tx:txOut(),conv:CONV,t:Date.now()}))}catch(e){}};
+const dropDraft=()=>{try{localStorage.removeItem(DRAFT)}catch(e){}};
+const getDraft=()=>{try{const d=JSON.parse(localStorage.getItem(DRAFT)||'null');return d&&d.tx&&d.conv&&Array.isArray(d.conv.items)?d:null}catch(e){return null}};
 const applyTX=d=>{Object.keys(TX0).forEach(k=>{TX[k]=typeof d[k]==='string'&&d[k].trim()?d[k]:TX0[k]})};
 const refresh=()=>{setHud();rebuild()};
 const nice=k=>{if(TXN[k])return TXN[k];const [g,x]=k.split('.');
@@ -603,11 +608,15 @@ function editor(){let ed=document.getElementById('ed');if(ed){ed.classList.toggl
         if(/^(label|d|q|about)\./.test(k)){clearTimeout(t._r);t._r=setTimeout(refresh,500)}else{const sc=view.querySelector('.scene');sc&&layout(sc)}};
       l.querySelector('i').onclick=()=>{t.value=TX0[k];t.oninput()};d.append(l,t);setTimeout(()=>{fit();mark()},30)});body.append(d)});
   convEditor(body,()=>dirty(true));
-  body.insertAdjacentHTML('beforeend',`<p class="note">Links: select words, press Link, then paste a web address or type a realm (plaza, about, manifesto, apply). They show as [words](address). Changes show on the page as you type. Press Save to keep them for every visitor. Tip: click any words on the page to jump to them here.</p>`);
+  body.insertAdjacentHTML('beforeend',`<p class="note">Links: select words, press Link, then paste a web address or type a realm (plaza, about, manifesto, apply). They show as [words](address). Changes show on the page as you type. They save by themselves a moment after you stop typing, for every visitor. Tip: click any words on the page to jump to them here.</p>`);
   const st=ed.querySelector('.st'),sv=ed.querySelector('.save');
-  const dirty=on=>{sv.disabled=!on;st.textContent=on?'Unsaved':''};
-  sv.onclick=async()=>{sv.disabled=true;st.textContent='Saving…';const out={};Object.keys(TX0).forEach(k=>{if(TX[k]!==TX0[k])out[k]=TX[k]});
-    try{await db.doc('site/text').set(out);await db.doc('site/conv').set(JSON.parse(JSON.stringify(CONV)));saved=out;st.textContent='Saved ✓'}catch(e){st.textContent='Could not save';sv.disabled=false}};
+  // autosave: every keystroke goes to a draft on this computer at once, and to the site a moment after typing stops
+  let asT=null,saving=false,again=false;
+  const dirty=on=>{if(!on){sv.disabled=true;return}sv.disabled=false;st.textContent='Saving soon…';putDraft();clearTimeout(asT);asT=setTimeout(doSave,1200)};
+  const doSave=async()=>{clearTimeout(asT);if(saving){again=true;return}saving=true;sv.disabled=true;st.textContent='Saving…';const out=txOut();
+    try{await db.doc('site/text').set(out);await db.doc('site/conv').set(JSON.parse(JSON.stringify(CONV)));saved=out;dropDraft();st.textContent='Saved ✓'}catch(e){st.textContent='Could not save: kept on this computer';sv.disabled=false}
+    saving=false;if(again){again=false;doSave()}};
+  sv.onclick=doSave;
   ed.querySelector('.x').onclick=editor;
   let lastT=null;ed.addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA')lastT=e.target});
   ed.querySelector('.lnk').onmousedown=e=>e.preventDefault();
@@ -633,7 +642,9 @@ hud.addEventListener('click',e=>{if(e.target.closest('.pen')){e.stopImmediatePro
     if(d&&Array.isArray(d.items)){CONV={greeting:typeof d.greeting==='string'?d.greeting:CONV0.greeting,items:d.items.filter(x=>x&&x.id&&typeof x.q==='string').map(x=>({id:String(x.id),q:x.q,a:(Array.isArray(x.a)?x.a:[]).filter(t=>typeof t==='string'),media:(Array.isArray(x.media)?x.media:[]).filter(m=>m&&okUrl(m.url)),go:x.go==='apply'?'apply':undefined}))};if(cur==='about')rebuild()}},()=>{});
   assetsNS=await claude.use('assets').catch(()=>null);
   db.doc('site/text').onSnapshot(s=>{const d=s.exists?s.data():{};saved=d;if(document.body.classList.contains('editing'))return;applyTX(d);refresh()},()=>{});
-  if(owner)setHud()}catch(e){}})();
+  if(owner){setHud();const dr=getDraft();if(dr){setTimeout(async()=>{applyTX(dr.tx);CONV=dr.conv;refresh();
+    try{await db.doc('site/text').set(dr.tx);await db.doc('site/conv').set(JSON.parse(JSON.stringify(dr.conv)));saved=dr.tx;dropDraft()}catch(e){}
+    editor();const s=document.querySelector('#ed .st');if(s)s.textContent='Restored your unsaved words ✓'},700)}}}catch(e){}})();
 window.__ed=()=>{owner=true;db={doc:()=>({set:async()=>{}})};assetsNS={upload:async f=>({id:'x',url:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/280px-PNG_transparency_demonstration_1.png',contentType:f.type})};setHud()};
 setLook(look);route();
 }
