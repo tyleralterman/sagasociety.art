@@ -161,7 +161,7 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .land .narrow-x{}
 .land .ui .apply{top:54px;left:auto;width:min(60%,560px)}
 .land .ui .mani,.land .ui .home{top:auto;bottom:10px;max-height:calc(100% - 64px)}
-.narrow #hud{left:8px;right:8px;justify-content:center;top:calc(8px + env(safe-area-inset-top))}
+.narrow #hud{right:8px;top:calc(8px + env(safe-area-inset-top))}
 .narrow #hud button{min-width:0;flex:1 1 auto;max-width:120px;height:34px;padding:0 9px;font-size:10.5px;letter-spacing:.05em;white-space:nowrap}
 .narrow #hud{gap:4px}
 .narrow #hud .hand{flex:0 0 34px;width:34px}
@@ -266,7 +266,7 @@ const F=a=>a.map(p=>p.map(Number));
 const R={
  home:{bg:'img/r3_plaza.webp',name:'The Plaza',ways:[
    {to:'about',poly:[[.105,.6],[.105,.44],[.12,.39],[.143,.367],[.165,.39],[.18,.44],[.18,.6]],sign:[.143,.645],pole:3},
-   {to:'manifesto',poly:[[.5,.225],[.53,.35],[.55,.5],[.56,.65],[.555,.71],[.445,.71],[.44,.65],[.45,.5],[.47,.35]],sign:[.5,.3],hang:1},
+   {to:'manifesto',poly:[[.5,.225],[.53,.35],[.55,.5],[.56,.65],[.555,.71],[.445,.71],[.44,.65],[.45,.5],[.47,.35]],sign:[.505,.585],hang:1},
    {to:'apply',poly:[[.745,.37],[.755,.73],[.905,.73],[.925,.55],[.895,.37],[.82,.38]],sign:[.83,.74],pole:10}]},
  about:{bg:'img/bg_labyrinth.webp',name:'About',ways:[
    {to:'home',poly:[[.118,.31],[.118,.12],[.13,.06],[.16,.025],[.19,.05],[.205,.12],[.205,.31]],sign:[.16,.34],hang:1},
@@ -530,7 +530,7 @@ function pannable(sc,st,ui,r){
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   st.addEventListener('click',e=>{if(st._dragged&&performance.now()-st._dragged<250){e.stopPropagation();e.preventDefault()}},true);
 }
-function setHud(){hud.innerHTML=Object.keys(LABEL).map(k=>`<button data-to="${k}" class="${k===cur?'cur':''}" ${k===cur?'aria-current="page"':''}>${esc(LABEL[k])}</button>`).join('')+`<button class="hand${armOn?'':' off'}" title="${armOn?'Hide':'Show'} your hand" aria-label="${armOn?'Hide':'Show'} your hand" aria-pressed="${armOn}">✋</button>`}
+function setHud(){hud.innerHTML=`<button class="hand${armOn?'':' off'}" title="${armOn?'Hide':'Show'} your hand" aria-label="${armOn?'Hide':'Show'} your hand" aria-pressed="${armOn}">✋</button>`}
 hud.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('hand')){armOn=!armOn;localStorage.setItem('saga-arm',armOn?'on':'off');setHud();rebuild();return}
   const sc=view.querySelector('.scene'),arm=sc&&sc.querySelector('.arm');if(arm&&b.dataset.to!==cur){arm.classList.add('push')}go(b.dataset.to)};
