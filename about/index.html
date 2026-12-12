@@ -243,6 +243,9 @@ a.lk{color:inherit;text-decoration:underline;text-decoration-color:rgba(233,201,
 @keyframes rustle{0%,84%,100%{transform:none}86%{transform:translateY(-3%) scale(1.07,.94)}88%{transform:translateY(-5%) rotate(-5deg) scale(1.03)}90%{transform:translateY(-2%) rotate(4deg)}92%{transform:rotate(-3deg) scale(1.06,.95)}94%{transform:rotate(2deg)}96%{transform:none}}
 @keyframes flap{0%,85%,97%,100%{transform:none}87%{transform:rotate(62deg)}88.5%{transform:rotate(12deg)}90%{transform:rotate(66deg)}91.5%{transform:rotate(14deg)}93%{transform:rotate(48deg)}95%{transform:rotate(6deg)}}
 .content:focus{outline:none}
+.sign .soon{position:absolute;left:50%;top:100%;translate:-50% 0;margin-top:.5cqh;white-space:nowrap;font:600 1.25cqh/1 Cinzel,Georgia,serif;letter-spacing:.14em;color:#f3d79a;background:rgba(14,10,24,.82);border:1px solid rgba(201,164,90,.6);border-radius:2px;padding:.45cqh .9cqh;opacity:0;transform:translateY(-.4cqh);transition:opacity .25s,transform .25s;pointer-events:none;z-index:2}
+.sign:hover .soon,.sign:focus-visible .soon,.sign.hot .soon{opacity:1;transform:none}
+.narrow .sign .soon{font-size:10px;padding:4px 7px;margin-top:5px}
 .tdog .brow{position:absolute;left:39.564%;top:16.915%;width:7.225%;height:2.097%;transform-origin:20% 80%}
 .tdog .me-hit{position:absolute;left:18%;top:9%;width:64%;height:72%;pointer-events:auto;cursor:default}
 .tdog .perch{pointer-events:auto}
@@ -296,7 +299,7 @@ const TX0={'label.home':'Plaza','label.about':'About','label.manifesto':'Manifes
  'home.brief':'A club for making games as art · Thursdays from Jan 21 · Brooklyn',
  'mani.title':'Manifesto','mani.soon':'Being written. Coming soon.',
  'apply.title':'Apply','apply.soon':'The application form opens here soon.','apply.meta':'Thursdays · Jan 21 – Mar 4, 2027 · Fractal Campus, Brooklyn',
- 'about.name':'Tyler','about.more':'Click to continue',
+ 'about.name':'Tyler','sign.soon':'Coming soon','about.more':'Click to continue',
  'd.start':"Oh, hello there. I suppose you have questions....",
  'd.what':'SAGA is a post-code club for people exploring the potential of games as art.',
  'd.what2':'We use generative AI as a tool, so that even nontechnical amateurs can beam their wild visions directly into the computer.',
@@ -308,10 +311,10 @@ const TX0={'label.home':'Plaza','label.about':'About','label.manifesto':'Manifes
  'd.join':'Head for the rooftops. The way to Apply is right over there.',
  'q.what':'What is SAGA?','q.make':'What will I make?','q.code':'Do I need to know how to code?','q.where':'Where are we, anyway?','q.when':'When and where do we meet?','q.join':'How do I join?','q.go-apply':'Take me to Apply'};
 const TXG=[['The plaza (home)',['home.title','home.tag','home.p','home.whenL','home.when','home.datesL','home.dates','home.whereL','home.where','home.brief']],
- ['Signs and buttons',['label.home','label.about','label.manifesto','label.apply']],
+ ['Signs and buttons',['label.home','label.about','label.manifesto','label.apply','sign.soon']],
  ['Manifesto',['mani.title','mani.soon']],['Apply',['apply.title','apply.soon','apply.meta']],
  ['About: labels',['about.name','about.more','q.go-apply']]];
-const TXN={'q.go-apply':'Button after “How do I join?”','home.brief':'Phone summary line','home.p':'Paragraph','home.whenL':'Label','home.datesL':'Label','home.whereL':'Label','about.more':'Continue hint','about.name':'Name tag'};
+const TXN={'sign.soon':'Under the Manifesto sign','q.go-apply':'Button after “How do I join?”','home.brief':'Phone summary line','home.p':'Paragraph','home.whenL':'Label','home.datesL':'Label','home.whereL':'Label','about.more':'Continue hint','about.name':'Name tag'};
 const TX={...TX0};const E=k=>esc(TX[k]??'');
 // links in any text: [words](https://…) for another site, [words](#apply) for a realm here (#plaza #about #manifesto #apply)
 const rich=s=>esc(s??'').replace(/\[([^\]]+)\]\(((?:https:\/\/|mailto:)[^\s)]+|#[a-z]+)\)/g,(m,t,u)=>`<a class="lk" href="${u}"${u[0]==='#'?'':' target="_blank" rel="noopener"'}>${t}</a>`);
@@ -389,7 +392,7 @@ function build(id){
   if(id==='about'){const t=`<div class="tdog" role="img" aria-label="T-Dog in a yellow suit, sitting in a director's chair, with a small rainbow bird perched on his head"><img src="img/tdog_perch_nobrow.webp" alt=""><img class="brow" src="img/brow_r.png" alt=""><span class="me-hit"></span><span class="perch"><span class="bb"><img src="img/bird_body.webp" alt=""><img class="wg" src="img/bird_wing.webp" alt=""></span></span></div>`,k=`<div class="content panel talk fade${N?' sheet':''}"><div class="who">${E('about.name')}</div><div class="line"></div><div class="opts"></div></div>`;
     h+=`<div class="shadow"></div>`+t;c=k}
   if(N)u+=c;else h+=c;
-  r.ways.forEach((w,i)=>{h+=`<button class="sign${w.hang?' hang':''}" data-i="${i}" data-x="${w.sign[0]}" data-y="${w.sign[1]}" style="--pole:${w.pole||8}cqh" aria-label="Go to ${esc(LABEL[w.to])}"><span class="plate"><span class="ar l">‹</span>${esc(LABEL[w.to])}<span class="ar r">›</span></span><span class="pole"></span></button>`});
+  r.ways.forEach((w,i)=>{h+=`<button class="sign${w.hang?' hang':''}" data-i="${i}" data-x="${w.sign[0]}" data-y="${w.sign[1]}" style="--pole:${w.pole||8}cqh" aria-label="Go to ${esc(LABEL[w.to])}"><span class="plate"><span class="ar l">‹</span>${esc(LABEL[w.to])}<span class="ar r">›</span></span>${w.to==='manifesto'?`<span class="soon" data-t="sign.soon">${E('sign.soon')}</span>`:''}<span class="pole"></span></button>`});
   if(N){r.ways.forEach((w,i)=>{u+=`<button class="wp" data-i="${i}" aria-label="Look toward ${esc(LABEL[w.to])}">${esc(LABEL[w.to])}</button>`});
     if(!localStorage.getItem('saga-panned'))u+=`<div class="hint"><span class="fing"></span>drag to look around</div>`}
   st.innerHTML=h;ui.innerHTML=u;sc.append(st);
@@ -415,7 +418,11 @@ function reach(arm,to,going){
   const turn=Math.max(-24,Math.min(N?24:0,(Math.atan2(to.y-py,to.x-px)-Math.atan2(ty-py,tx-px))*180/Math.PI)),k=going?.5:(N?.05:.3);
   // reach only as far as keeps the hand off the words (a click may go the whole way: the arm is leaving)
   let s=1;if(N&&!going&&arm._words&&arm._words.length){for(s of [1,.7,.45,.25,0]){if(!handHits(o,turn*.8*s,(to.x-tx)*k*s,(to.y-ty)*k*s,arm._words))break}}
-  arm.style.setProperty('--rot',(turn*(going||!N?1:.8)*s).toFixed(1)+'deg');arm.style.setProperty('--rx',((to.x-tx)*k*s).toFixed(0)+'px');arm.style.setProperty('--ry',(Math.min(going||N?1e9:Math.min(-o.h*.04,innerHeight-o.h*.72-o.y),(to.y-ty)*k)*s).toFixed(0)+'px')}
+  let rot=turn*(going||!N?1:.8)*s,rx=(to.x-tx)*k*s,ry=Math.min(going||N?1e9:Math.min(-o.h*.04,innerHeight-o.h*.72-o.y),(to.y-ty)*k)*s;
+  if(!going){const th=rot*Math.PI/180,c=Math.cos(th),sn=Math.sin(th),ox=o.x+o.w*.25,oy=o.y+o.h,tf=(x,y)=>[ox+c*(x-ox)-sn*(y-oy)+rx,oy+sn*(x-ox)+c*(y-oy)+ry];
+    const lowY=Math.min(...[0,.12,.24,.36,.48,.6].map(f=>tf(o.x+o.w*f,oy)[1]));if(lowY<innerHeight+8)ry+=innerHeight+8-lowY;
+    const leftX=Math.max(...[.5,.65,.8,1].map(f=>tf(o.x,o.y+o.h*f)[0]));if(leftX>-4)rx-=leftX+4}
+  arm.style.setProperty('--rot',rot.toFixed(1)+'deg');arm.style.setProperty('--rx',rx.toFixed(0)+'px');arm.style.setProperty('--ry',ry.toFixed(0)+'px')}
 // the hand and forearm (top right of the picture), turned about the elbow and moved, against the lines of text
 function handHits(o,deg,dx,dy,words){const a=deg*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),px=o.x+o.w*.25,py=o.y+o.h;
   const pts=[[.47,0],[1,0],[1,.46],[.47,.46],[.74,.23]].map(([u,v])=>{const x=o.x+o.w*u-px,y=o.y+o.h*v-py;return[px+x*c-y*sn+dx,py+x*sn+y*c+dy]});
@@ -496,7 +503,7 @@ function updWp(sc){if(!sc.isConnected||sc._top===undefined)return;const st=sc.qu
     const c=w.poly.reduce((a,p)=>[a[0]+p[0]/w.poly.length,a[1]+p[1]/w.poly.length],[0,0]),d=Math.abs(sb.x+c[0]*sb.w-cx);if(d<best){best=d;aim=i}});
   ['l','r'].forEach(sd=>{let last=-1e9;wps.filter(o=>o.side===sd).sort((a,b)=>a.y-b.y).forEach(o=>{o.y=Math.max(o.y,last+40);last=o.y;
     o.wp.style.top=o.y+'px';if(sd==='l'){o.wp.style.left='8px';o.wp.style.right=''}else{o.wp.style.left='';o.wp.style.right=(W-sc._right+8)+'px'}})});
-  if(sc._lock)return;const on=best<W*.2?aim:-1;if(on===sc._aim)return;sc._aim=on;
+  if(sc._lock)return;const on=sc._moved&&best<W*.2?aim:-1;if(on===sc._aim)return;sc._aim=on;
   st.querySelectorAll('.bloom').forEach(b=>b.classList.toggle('hot',+b.dataset.i===on));st.querySelectorAll('.sign').forEach(s=>s.classList.toggle('hot',+s.dataset.i===on));
   const arm=sc.querySelector('.arm');arm&&arm.classList.toggle('lit',on>=0)}
 function pannable(sc,st,ui,r){
@@ -505,9 +512,9 @@ function pannable(sc,st,ui,r){
   const peek=on=>{let ch=0;drawers().forEach(d=>{if(d.classList.contains('peek')!==on)ch=1;d.classList.toggle('peek',on);const g=d.querySelector('.grab');if(g)g.innerHTML=on?'More ▾':'Less ▴'});if(ch)setTimeout(()=>sc.isConnected&&layoutPan(sc),480)};
   drawers().forEach(d=>{const g=document.createElement('button');g.className='grab';g.innerHTML='More ▾';g.setAttribute('aria-label','Show more');d.prepend(g);
     g.onclick=e=>{e.stopPropagation();peek(!d.classList.contains('peek'))};d.addEventListener('click',()=>{if(d.classList.contains('peek'))peek(false)})});
-  ui.querySelectorAll('.wp').forEach(b=>b.onclick=()=>{const w=r.ways[+b.dataset.i],c=w.poly.reduce((a,q)=>a+q[0]/w.poly.length,0);panTo(sc,c,800)});
+  ui.querySelectorAll('.wp').forEach(b=>b.onclick=()=>{sc._moved=1;const w=r.ways[+b.dataset.i],c=w.poly.reduce((a,q)=>a+q[0]/w.poly.length,0);panTo(sc,c,800)});
   st.addEventListener('pointerdown',e=>{if(e.button>0)return;cancelAnimationFrame(sc._raf);const t=performance.now();
-    p={x:e.clientX,y:e.clientY,px:sc._px,py:sc._py,moved:false,lx:e.clientX,ly:e.clientY,lt:t};vx=vy=0;peek(true)});
+    sc._moved=1;p={x:e.clientX,y:e.clientY,px:sc._px,py:sc._py,moved:false,lx:e.clientX,ly:e.clientY,lt:t};vx=vy=0;peek(true)});
   st.addEventListener('pointermove',e=>{if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
     if(!p.moved&&Math.hypot(dx,dy)>8){p.moved=true;try{st.setPointerCapture(e.pointerId)}catch(_){}
       if(!localStorage.getItem('saga-panned')){localStorage.setItem('saga-panned','1');const h=sc.querySelector('.hint');if(h){h.classList.add('gone');setTimeout(()=>h.remove(),600)}}}
