@@ -98,7 +98,7 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .apply small{display:block;margin-top:1cqh;font-size:1.6cqh;color:#cdbf9f}
 .apply .meta{font-size:1.7cqh;color:#cdbf9f}
 /* about: the man himself, and the Explore's speech */
-.tdog{position:absolute;z-index:5;left:34%;bottom:6%;height:68.6%;translate:-50% 0;filter:drop-shadow(1cqh .4cqh 1.2cqh rgba(60,30,40,.35));animation:breathe 5s ease-in-out infinite;transform-origin:50% 100%;pointer-events:none}
+.tdog{position:absolute;z-index:5;left:34%;bottom:6%;height:68.6%;aspect-ratio:872/1478;translate:-50% 0;filter:drop-shadow(1cqh .4cqh 1.2cqh rgba(60,30,40,.35));animation:breathe 5s ease-in-out infinite;transform-origin:50% 100%;pointer-events:none}
 @keyframes breathe{50%{transform:scaleY(1.008) translateY(-.2%)}}
 .shadow{position:absolute;z-index:4;left:34%;bottom:5%;width:40cqh;height:3.4cqh;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(90,40,30,.45),transparent)}
 .talk{left:auto;right:10%;top:50%;translate:0 -50%;width:min(40cqw,76cqh);text-align:left;padding:3cqh 3cqh 2.4cqh}
@@ -222,6 +222,15 @@ body.editing [data-t]{outline:1px dashed rgba(243,215,154,.7);outline-offset:3px
 #ed .add{width:100%;margin:6px 0 4px}
 #ed .hint2{font-size:11px;color:#9a9488;margin:4px 0 0}
 a.lk{color:inherit;text-decoration:underline;text-decoration-color:rgba(233,201,140,.7);text-underline-offset:.2em;text-decoration-thickness:1px}a.lk:hover{color:#f3d79a;text-decoration-color:#f3d79a}
+.tdog>img{position:absolute;inset:0;width:100%;height:100%}
+.tdog .perch{position:absolute;left:25.803%;top:.406%;width:19.954%;height:13.87%}
+.tdog .bb,.tdog .wg{position:absolute;inset:0;width:100%;height:100%}
+.tdog .bb img{position:absolute;inset:0;width:100%;height:100%}
+.tdog .bb{transform-origin:50.9% 73.5%;animation:rustle 7.5s ease-in-out infinite 2.5s}
+.tdog .wg{transform-origin:42% 27%;animation:flap 7.5s linear infinite 2.5s}
+@keyframes rustle{0%,84%,100%{transform:none}86%{transform:translateY(-3%) scale(1.07,.94)}88%{transform:translateY(-5%) rotate(-5deg) scale(1.03)}90%{transform:translateY(-2%) rotate(4deg)}92%{transform:rotate(-3deg) scale(1.06,.95)}94%{transform:rotate(2deg)}96%{transform:none}}
+@keyframes flap{0%,85%,97%,100%{transform:none}87%{transform:rotate(62deg)}88.5%{transform:rotate(12deg)}90%{transform:rotate(66deg)}91.5%{transform:rotate(14deg)}93%{transform:rotate(48deg)}95%{transform:rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.tdog .bb,.tdog .wg{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <div id="view" aria-live="polite"></div>
@@ -356,7 +365,7 @@ function build(id){
   if(id==='home')c=N?homeNarrowHTML():homeHTML();
   if(id==='manifesto')c=maniHTML().replace('panel mani',N?'panel mani sheet':'panel mani');
   if(id==='apply')c=applyHTML().replace('panel apply',N?'panel apply sheet drawer peek':'panel apply').replace('<h2 data-t','<h2 class="pk" data-t');
-  if(id==='about'){const t=`<img class="tdog" src="img/tdog_bird.webp" alt="T-Dog in a yellow suit, sitting in a director's chair, with a small rainbow bird perched on his head">`,k=`<div class="content panel talk fade${N?' sheet':''}"><div class="who">${E('about.name')}</div><div class="line"></div><div class="opts"></div></div>`;
+  if(id==='about'){const t=`<div class="tdog" role="img" aria-label="T-Dog in a yellow suit, sitting in a director's chair, with a small rainbow bird perched on his head"><img src="img/tdog_perch.webp" alt=""><span class="perch"><span class="bb"><img src="img/bird_body.webp" alt=""><img class="wg" src="img/bird_wing.webp" alt=""></span></span></div>`,k=`<div class="content panel talk fade${N?' sheet':''}"><div class="who">${E('about.name')}</div><div class="line"></div><div class="opts"></div></div>`;
     h+=`<div class="shadow"></div>`+t;c=k}
   if(N)u+=c;else h+=c;
   r.ways.forEach((w,i)=>{h+=`<button class="sign${w.hang?' hang':''}" data-i="${i}" data-x="${w.sign[0]}" data-y="${w.sign[1]}" style="--pole:${w.pole||8}cqh" aria-label="Go to ${esc(LABEL[w.to])}"><span class="plate"><span class="ar l">‹</span>${esc(LABEL[w.to])}<span class="ar r">›</span></span><span class="pole"></span></button>`});
