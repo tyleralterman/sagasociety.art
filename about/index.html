@@ -109,6 +109,12 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .apply a{color:#f3d79a}
 .apply small{display:block;margin-top:1cqh;font-size:1.6cqh;color:#cdbf9f}
 .apply .meta{font-size:1.7cqh;color:#cdbf9f}
+/* the panels sit inside the game's skill-card frame, nine-sliced (img/frame9.png: corners 160x200, window 100 in from every edge);
+   the frame reaches outward so its inner edge meets the panel edge, no gap */
+.panel{border:0;box-shadow:0 18px 46px rgba(0,0,0,.5);background:rgba(14,10,24,.9);--fk:.055cqh;
+  border-image:url(img/frame9.png) 200 160 fill/calc(200*var(--fk)) calc(160*var(--fk))/calc(100*var(--fk)) stretch;border-image-source:url(img/frame9.png);border-image-slice:200 160;border-image-width:calc(200*var(--fk)) calc(160*var(--fk));border-image-outset:calc(100*var(--fk));border-image-repeat:stretch}
+.apply{padding:2.4cqh 0 0}
+.apply h2{order:0}.apply small{order:1;margin:0 0 1cqh}.apply iframe{order:2;border-radius:0;margin-top:0}.apply .ph{order:2;margin:0}
 /* about: the man himself, and the Explore's speech */
 .tdog{position:absolute;z-index:5;left:34%;bottom:6%;height:68.6%;aspect-ratio:872/1478;translate:-50% 0;filter:drop-shadow(1cqh .4cqh 1.2cqh rgba(60,30,40,.35));animation:breathe 5s ease-in-out infinite;transform-origin:50% 100%;pointer-events:none}
 @keyframes breathe{50%{transform:scaleY(1.008) translateY(-.2%)}}
@@ -157,7 +163,7 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .narrow .talk .line{font-size:16px}
 .narrow .talk button.opt{font-size:15px;padding:6px 8px}
 .narrow .talk .more{font-size:13px}
-.land .ui .sheet{left:auto;right:10px;top:54px;bottom:10px;width:min(48%,440px);max-height:none}
+.land .ui .sheet{left:auto;right:24px;top:54px;bottom:24px;width:min(48%,440px);max-height:none}
 .land .narrow-x{}
 .land .ui .apply{top:54px;left:auto;width:min(60%,560px)}
 .land .ui .mani,.land .ui .home{top:auto;bottom:10px;max-height:calc(100% - 64px)}
@@ -165,6 +171,9 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .narrow #hud button{min-width:0;flex:1 1 auto;max-width:120px;height:34px;padding:0 9px;font-size:10.5px;letter-spacing:.05em;white-space:nowrap}
 .narrow #hud{gap:4px}
 .narrow #hud .hand{flex:0 0 34px;width:34px}
+.narrow .panel{--fk:.2px}
+.narrow .ui .sheet{left:24px;right:24px;bottom:calc(24px + env(safe-area-inset-bottom))}
+.narrow .ui .apply{bottom:calc(24px + env(safe-area-inset-bottom));padding:16px 0 0}
 /* phones: the painting is a world you drag to look around; the words sit in a drawer */
 .narrow .stage{translate:calc(-50% + var(--px,0px)) calc(-50% + var(--py,0px));touch-action:none;cursor:grab}
 .narrow .stage:active{cursor:grabbing}
