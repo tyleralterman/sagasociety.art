@@ -399,7 +399,7 @@ const TX0={'label.home':'Plaza','label.about':'About','label.manifesto':'Manifes
  'home.brief':'A club for making games as art · Thursdays from Jan 21 · Brooklyn',
  'mani.title':'Manifesto','mani.soon':'Being written. Coming soon.',
  'apply.title':'Apply','apply.soon':'The application form opens here soon.','apply.meta':'Thursdays · Jan 21 – Mar 4, 2027 · Fractal Campus, Brooklyn',
- 'about.name':'Tyler','size.title':'1','size.tag':'1','size.para':'1','size.dets':'1','size.sign':'1','size.who':'1','size.line':'1','size.opt':'1','size.h2':'1','size.ptext':'1','about.back':'‹ Back','about.other':'I have some other questions','about.locked':'Locked until you ask more questions first','about.else':'What else would you like to know?','sign.soon':'Coming soon','about.more':'Click to continue',
+ 'about.name':'Tyler','size.title':'1','size.tag':'1','size.para':'1','size.dets':'1','size.sign':'1','size.who':'1','size.line':'1','size.opt':'1','size.h2':'1','size.ptext':'1','sizem.title':'1','sizem.tag':'1','sizem.para':'1','sizem.dets':'1','sizem.sign':'1','sizem.who':'1','sizem.line':'1.3','sizem.opt':'1','sizem.h2':'1','sizem.ptext':'1','about.back':'‹ Back','about.other':'I have some other questions','about.locked':'Locked until you ask more questions first','about.else':'What else would you like to know?','sign.soon':'Coming soon','about.more':'Click to continue',
  'd.start':"Oh, hello there. I suppose you have questions....",
  'd.what':'SAGA is a post-code club for people exploring the potential of games as art.',
  'd.what2':'We use generative AI as a tool, so that even nontechnical amateurs can beam their wild visions directly into the computer.',
@@ -414,6 +414,7 @@ const TXG=[['The plaza (home)',['home.title','home.tag','home.p','home.whenL','h
  ['Signs and buttons',['label.home','label.about','label.manifesto','label.apply','sign.soon']],
  ['Manifesto',['mani.title','mani.soon']],['Apply',['apply.title','apply.soon','apply.meta']],
  ['Text sizes',['size.title','size.tag','size.para','size.dets','size.sign','size.who','size.line','size.opt','size.h2','size.ptext']],
+ ['Text sizes (phone)',['sizem.title','sizem.tag','sizem.para','sizem.dets','sizem.sign','sizem.who','sizem.line','sizem.opt','sizem.h2','sizem.ptext']],
  ['About: labels',['about.name','about.more','about.other','about.back','about.else','about.locked','q.go-apply']]];
 const TXN={'about.other':'Last choice after an answer','size.title':'Plaza title','size.tag':'Plaza subtitle','size.para':'Plaza paragraph','size.dets':'Plaza When / Dates / Where','size.sign':'Signs','size.who':'About: name tag','size.line':'About: your words','size.opt':'About: questions','size.h2':'Manifesto and Apply titles','size.ptext':'Manifesto and Apply text','about.locked':'Message on a locked question','about.back':'Back button (in a branch)','about.else':'Line after Back','sign.soon':'Under the Manifesto sign','q.go-apply':'Button after “How do I join?”','home.brief':'Phone summary line','home.p':'Paragraph','home.whenL':'Label','home.datesL':'Label','home.whereL':'Label','about.more':'Continue hint','about.name':'Name tag'};
 const TX={...TX0};const E=k=>esc(TX[k]??'');
@@ -506,7 +507,7 @@ const isNarrow=()=>innerWidth<820||innerHeight<560||innerWidth/innerHeight<1.2;
 function size(st,z=1){const s=Math.max(innerWidth/16,innerHeight/9)*z;st.style.setProperty('--w',16*s+'px');st.style.setProperty('--h',9*s+'px')}
 const AR=924/692,TIP={x:.8,y:.26};
 function build(id){
-  N=isNarrow();document.body.classList.toggle('narrow',N);document.body.classList.toggle('land',N&&innerWidth>innerHeight);
+  N=isNarrow();document.body.classList.toggle('narrow',N);document.body.classList.toggle('land',N&&innerWidth>innerHeight);try{applySizes()}catch{}
   const r=R[id],sc=document.createElement('div');sc.className='scene';sc.dataset.id=id;
   const st=document.createElement('div');st.className='stage';size(st);
   const ui=document.createElement('div');ui.className='ui';
@@ -766,7 +767,8 @@ const putDraft=()=>{try{localStorage.setItem(DRAFT,JSON.stringify({tx:txOut(),co
 const dropDraft=()=>{try{localStorage.removeItem(DRAFT)}catch(e){}};
 const getDraft=()=>{try{const d=JSON.parse(localStorage.getItem(DRAFT)||'null');return d&&d.tx&&d.conv&&Array.isArray(d.conv.items)?d:null}catch(e){return null}};
 const applyTX=d=>{Object.keys(TX0).forEach(k=>{TX[k]=typeof d[k]==='string'&&d[k].trim()?d[k]:TX0[k]})};
-const applySizes=()=>{Object.keys(TX0).forEach(k=>{if(!k.startsWith('size.'))return;const v=Math.max(.5,Math.min(2.5,parseFloat(TX[k])||1));document.body.style.setProperty('--z-'+k.slice(5),v)})};
+const applySizes=()=>{const pre=document.body.classList.contains('narrow')?'sizem.':'size.';Object.keys(TX0).forEach(k=>{if(!k.startsWith(pre))return;const v=Math.max(.5,Math.min(2.5,parseFloat(TX[k])||1));document.body.style.setProperty('--z-'+k.slice(pre.length),v)})};
+Object.keys(TXN).forEach(k=>{if(k.startsWith('size.'))TXN['sizem.'+k.slice(5)]=TXN[k]+' (phone)'});
 const refresh=()=>{applySizes();setHud();rebuild()};
 const nice=k=>{if(TXN[k])return TXN[k];const [g,x]=k.split('.');
   if(g==='label')return 'Sign: '+TX0[k];if(g==='q')return 'Question';
@@ -777,7 +779,7 @@ function editor(){let ed=document.getElementById('ed');if(ed){ed.classList.toggl
   ed.innerHTML=`<header><b>Edit the words</b><small class="st"></small><button class="lnk" title="Make the selected words a link">Link</button><button class="save" disabled>Save</button><button class="x" aria-label="Close">✕</button></header><div class="body"></div>`;
   const body=ed.querySelector('.body');
   TXG.forEach(([g,ks],gi)=>{const d=document.createElement('details');if(gi===0)d.open=true;d.innerHTML=`<summary>${esc(g)}</summary>`;
-    ks.forEach(k=>{if(k.startsWith('size.')){const l=document.createElement('label');l.className='szl';const v=()=>Math.round((parseFloat(TX[k])||1)*100);
+    ks.forEach(k=>{if(/^sizem?\./.test(k)){const l=document.createElement('label');l.className='szl';const v=()=>Math.round((parseFloat(TX[k])||1)*100);
         l.innerHTML=`<span>${esc(nice(k))}</span><input type="range" min="50" max="200" step="5" value="${v()}" aria-label="${esc(nice(k))} size"><b>${v()}%</b><i title="Back to 100%">reset</i>`;
         const r=l.querySelector('input'),o=l.querySelector('b');const set=n=>{TX[k]=String(n/100);r.value=n;o.textContent=n+'%';l.classList.toggle('changed',n!==100);applySizes();const sc=view.querySelector('.scene');sc&&layout(sc);dirty(true)};
         r.oninput=()=>set(+r.value);l.querySelector('i').onclick=()=>set(100);l.classList.toggle('changed',v()!==100);d.append(l);return}
