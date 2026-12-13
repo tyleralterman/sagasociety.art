@@ -261,6 +261,13 @@ body.editing [data-t]{outline:1px dashed rgba(243,215,154,.7);outline-offset:3px
 #ed .mrow figure img,#ed .mrow figure video{width:100%;height:100%;object-fit:cover}
 #ed .mrow figure button{position:absolute;top:2px;right:2px;padding:0;width:20px;height:20px;border-radius:50%;font-size:11px;line-height:1}
 #ed .add{width:100%;margin:6px 0 4px}
+#ed .qcard.dlg{padding:2px 10px 10px;margin:10px 0}
+#ed .bub{margin:6px 0 0}#ed .bub>span{display:block;font:600 11px system-ui;letter-spacing:.04em;text-transform:uppercase;margin:0 0 3px}
+#ed .bub.you>span{color:#3d6fb8}#ed .bub.you textarea{background:#eef4fd;border-color:#cfe0f7}
+#ed .bub.me>span{color:#9a7a2c}#ed .bub.me textarea{background:#fffaf0;border-color:#efe2c2}
+#ed .mrow .reply{font-weight:600;color:#3d6fb8;border-color:#cfe0f7;background:#f4f8fe}
+#ed .qhead .more{font-weight:700}#ed .trow[hidden]{display:none}
+
 #ed .hint2{font-size:11px;color:#9a9488;margin:4px 0 0}
 a.lk{color:inherit;text-decoration:underline;text-decoration-color:rgba(233,201,140,.7);text-underline-offset:.2em;text-decoration-thickness:1px}a.lk:hover{color:#f3d79a;text-decoration-color:#f3d79a}
 .tdog>img{position:absolute;inset:0;width:100%;height:100%}
@@ -433,7 +440,7 @@ function levelHTML(lvl){const out=[];kidsOf(lvl).forEach(x=>out.push(optBtn(x)))
   return out.join('')}
 function denied(box,b){const pn=document.getElementById('view');b.classList.remove('nope');pn.classList.remove('shake');void b.offsetWidth;b.classList.add('nope');pn.classList.add('shake');
   let t=b.querySelector('.why');if(!t){t=document.createElement('span');t.className='why';b.append(t)}t.textContent=TX['about.locked'];clearTimeout(b._w);b._w=setTimeout(()=>{t.remove();b.classList.remove('nope');pn.classList.remove('shake')},2200)}
-function talkLevel(box,lvl){const line=box.querySelector('.line'),opts=box.querySelector('.opts'),md=box.querySelector('.media');if(md)md.remove();
+function talkLevel(box,lvl){clearInterval(box._tm);const line=box.querySelector('.line'),opts=box.querySelector('.opts'),md=box.querySelector('.media');if(md)md.remove();
   line.onclick=null;opts.onclick=null;line.innerHTML=rich(TX['about.else']||'');const pseudo=lvl?CONV.items.find(x=>x.id===lvl):null;
   opts.innerHTML=levelHTML(lvl&&pseudo?lvl:'');opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;if(k.startsWith('lock:'))denied(box,b);else if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)});dispatchEvent(new Event('saga-layout'))}
 function talk(box,id,step=0){
@@ -449,7 +456,7 @@ function talk(box,id,step=0){
       if(id!=='start')SEEN.add(id);opts.innerHTML=optsHTML(it,id);opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;
         if(k.startsWith('lock:'))denied(box,b);else if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)})}
     dispatchEvent(new Event('saga-layout'))};
-  const tm=setInterval(()=>{i+=2;line.textContent=flat.slice(0,i);if(i>=flat.length)finish()},18);
+  clearInterval(box._tm);const tm=box._tm=setInterval(()=>{i+=2;line.textContent=flat.slice(0,i);if(i>=flat.length)finish()},18);
   line.onclick=()=>{if(!done)finish()};
 }
 addEventListener('saga-layout',()=>{const sc=view.querySelector('.scene');sc&&layout(sc)});
@@ -641,40 +648,59 @@ Object.values(R).forEach(r=>{const i=new Image();i.src=r.bg});
 // ---- the word editor: only the owner sees the ✎; saved words show for every visitor ----
 let db=null,owner=false,saved={},assetsNS=null;
 function convEditor(body,dirty){const d=document.createElement('details');d.open=true;d.innerHTML='<summary>About: your conversation</summary>';body.append(d);
-  const redraw=()=>{clearTimeout(d._r);d._r=setTimeout(()=>{if(cur==='about')rebuild()},500)};const changed=()=>{dirty();redraw()};
-  const area=(v,on)=>{const t=document.createElement('textarea');t.rows=1;t.value=v;const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};t.oninput=()=>{on(t.value);fit();changed()};setTimeout(fit,30);return t};
-  const render=()=>{d.querySelectorAll(':scope>:not(summary)').forEach(e=>e.remove());
-    const gl=document.createElement('label');gl.textContent='Greeting (what you say first)';d.append(gl,area(CONV.greeting,v=>CONV.greeting=v));
-    CONV.items.forEach((it,ix)=>{const c=document.createElement('div');c.className='qcard'+(it.under?' kid':'')+(it.lock?' locked':'');
-      c.innerHTML=`<div class="qhead"><b>Question ${ix+1}</b><button class="up" aria-label="Move up">↑</button><button class="dn" aria-label="Move down">↓</button><button class="del">Delete</button></div>`;
-      const ql=document.createElement('label');ql.textContent='Question';const al=document.createElement('label');al.textContent='Your answer';
-      const ah=document.createElement('p');ah.className='hint2';ah.textContent='Leave a blank line to split the answer into steps (visitors tap to continue).';
+  const redraw=id=>{clearTimeout(d._r);d._r=setTimeout(()=>{if(cur!=='about')return;rebuild();setTimeout(()=>{const box=view.querySelector('.talk');if(box&&id&&id!=='start'&&CONV.items.some(x=>x.id===id))talk(box,id)},80)},700)};const changed=id=>{dirty();redraw(id)};
+  const area=(v,on,id)=>{const t=document.createElement('textarea');t.rows=1;t.value=v;const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};t.oninput=()=>{on(t.value);fit();changed(id)};setTimeout(fit,30);return t};
+  // the conversation as a tree: each card is the visitor's line and Tyler's answer; "+ Reply" adds the next line under it
+  const openMore=new Set();let focusId=null;
+  const byId=id=>CONV.items.find(x=>x.id===id);
+  const kidsE=p=>CONV.items.filter(x=>(x.under||'')===p);
+  const order=()=>{const out=[],walk=(p,dp)=>kidsE(p).forEach(x=>{out.push([x,dp]);walk(x.id,dp+1)});walk('',0);
+    CONV.items.forEach(x=>{if(!out.some(o=>o[0]===x)){x.under='';out.push([x,0]);walk(x.id,1)}});return out};
+  const newItem=under=>{const it={id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),q:'',a:[],media:[],under};
+    // put it after the parent's last descendant, so the list order matches what visitors see
+    let at=CONV.items.length-1;if(under){const fam=new Set([under]);let grew=true;while(grew){grew=false;CONV.items.forEach(x=>{if(fam.has(x.under||'')&&!fam.has(x.id)){fam.add(x.id);grew=true}})}
+      at=Math.max(...CONV.items.map((x,i)=>fam.has(x.id)?i:-1))}CONV.items.splice(at+1,0,it);focusId=it.id;render();changed(it.id)};
+  const render=()=>{const sc=d.closest('.body')||d.parentElement,top=sc?sc.scrollTop:0;
+    d.querySelectorAll(':scope>:not(summary)').forEach(e=>e.remove());
+    const gl=document.createElement('label');gl.textContent='Greeting (what you say first)';d.append(gl,area(CONV.greeting,v=>CONV.greeting=v,'start'));
+    const tip=document.createElement('p');tip.className='hint2';tip.textContent='Each card is one exchange: what the visitor asks, then what you say. "+ Reply" adds what they can say next.';d.append(tip);
+    order().forEach(([it,dp])=>{const c=document.createElement('div');c.className='qcard dlg'+(it.lock?' locked':'');c.dataset.id=it.id;c.style.marginLeft=Math.min(dp,5)*20+'px';
+      const par=it.under&&byId(it.under);
+      c.innerHTML=`<div class="qhead"><b>${par?'↳ after “'+esc(plain(par.q||'…').slice(0,34))+'”':'Opening question'}${it.lock?(it.hide?' · hidden until '+it.lock+' asked':' · 🔒 '+it.lock):''}</b><button class="up" aria-label="Move up" title="Move up">↑</button><button class="dn" aria-label="Move down" title="Move down">↓</button><button class="more" aria-label="More settings" title="More settings">⋯</button><button class="del">Delete</button></div>`;
+      const vq=document.createElement('div');vq.className='bub you';vq.innerHTML='<span>Visitor</span>';const qa=area(it.q,v=>it.q=v,it.id);qa.placeholder='What the visitor asks…';qa.dataset.q=1;vq.append(qa);
+      const ta=document.createElement('div');ta.className='bub me';ta.innerHTML=`<span>${esc(TX['about.name']||'You')}</span>`;const aa=area(it.a.join('\n\n'),v=>it.a=v.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean),it.id);aa.placeholder='What you say back… (a blank line makes a pause; paste a YouTube link to show a video)';ta.append(aa);
       const mr=document.createElement('div');mr.className='mrow';
       const drawMedia=()=>{mr.innerHTML='';(it.media||[]).forEach((m,mi)=>{const f=document.createElement('figure');f.innerHTML=(/^video\//.test(m.type||'')?`<video src="${esc(m.url)}" muted></video>`:`<img src="${esc(m.url)}" alt="">`)+'<button aria-label="Remove">✕</button>';
-          f.querySelector('button').onclick=()=>{it.media.splice(mi,1);drawMedia();changed()};mr.append(f)});
+          f.querySelector('button').onclick=()=>{it.media.splice(mi,1);drawMedia();changed(it.id)};mr.append(f)});
         const up=document.createElement('button');up.textContent=assetsNS?'+ Picture or film':'Uploads unavailable here';up.disabled=!assetsNS;
         const fi=document.createElement('input');fi.type='file';fi.accept='image/*,video/*';fi.hidden=true;
         up.onclick=()=>fi.click();fi.onchange=async()=>{const file=fi.files[0];if(!file)return;up.textContent='Uploading…';up.disabled=true;
-          try{const r=await assetsNS.upload(file);it.media=it.media||[];it.media.push({id:r.id,url:r.url||('/_blob/'+r.id),type:r.contentType||file.type});drawMedia();changed()}
+          try{const r=await assetsNS.upload(file);it.media=it.media||[];it.media.push({id:r.id,url:r.url||('/_blob/'+r.id),type:r.contentType||file.type});drawMedia();changed(it.id)}
           catch(e){up.textContent=(e&&e.message)||'Upload failed';setTimeout(drawMedia,2500)}};
-        mr.append(up,fi)};
+        const rp=document.createElement('button');rp.className='reply';rp.textContent='+ Reply';rp.title='Add what the visitor can say next';rp.onclick=()=>newItem(it.id);
+        mr.append(rp,up,fi)};
       drawMedia();
-      const tr=document.createElement('div');tr.className='trow';
-      const fsel=document.createElement('select');const anc=id=>{let p=id,n=0;while(p&&n++<50){if(p===it.id)return true;const q=CONV.items.find(x=>x.id===p);p=q&&q.under}return false};
-      fsel.innerHTML=`<option value="">At the start</option>`+CONV.items.filter(x=>x.id!==it.id&&!anc(x.id)).map(x=>`<option value="${esc(x.id)}"${(it.under||'')===x.id?' selected':''}>After “${esc(plain(x.q).slice(0,40))}”</option>`).join('');
-      fsel.value=it.under||'';if(fsel.selectedIndex<0)fsel.value='';fsel.onchange=()=>{it.under=fsel.value;render();changed()};
-      const lk=document.createElement('select');const qs=n=>n+' other question'+(n>1?'s':'');const cur=it.lock?(it.hide?'h':'')+it.lock:'0';
-      lk.innerHTML=`<option value="0">Always shown</option>`+[1,2,3,4,5,6].map(n=>`<option value="h${n}">Appears after ${qs(n)} asked</option>`).join('')+[1,2,3,4,5,6].map(n=>`<option value="${n}">🔒 Shown locked until ${qs(n)} asked</option>`).join('');lk.value=cur;
-      lk.onchange=()=>{const v=lk.value;it.hide=v[0]==='h';it.lock=+v.replace('h','');if(!it.lock)it.hide=false;changed()};
-      const fl=document.createElement('label');fl.textContent='Shows up';const ll=document.createElement('label');ll.textContent='Lock';tr.append(fl,fsel,ll,lk);const gw=document.createElement('label');gw.className='gochk';gw.innerHTML=`<input type="checkbox"${it.go?' checked':''}> Ends with the Apply button`;gw.querySelector('input').onchange=e=>{it.go=e.target.checked?'apply':undefined;changed()};tr.append(gw);
-      c.append(tr,ql,area(it.q,v=>it.q=v),al,area(it.a.join('\n\n'),v=>it.a=v.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)),ah,mr);
-      c.querySelector('.up').onclick=()=>{if(ix>0){CONV.items.splice(ix-1,0,CONV.items.splice(ix,1)[0]);render();changed()}};
-      c.querySelector('.dn').onclick=()=>{if(ix<CONV.items.length-1){CONV.items.splice(ix+1,0,CONV.items.splice(ix,1)[0]);render();changed()}};
-      c.querySelector('.del').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Really delete?';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('sure')}},3500);return}CONV.items.splice(ix,1);render();changed()};
+      const tr=document.createElement('div');tr.className='trow';tr.hidden=!openMore.has(it.id);
+      const fsel=document.createElement('select');const anc=id=>{let p=id,n=0;while(p&&n++<50){if(p===it.id)return true;const q=byId(p);p=q&&q.under}return false};
+      fsel.innerHTML=`<option value="">At the start</option>`+CONV.items.filter(x=>x.id!==it.id&&!anc(x.id)).map(x=>`<option value="${esc(x.id)}">After “${esc(plain(x.q||'…').slice(0,40))}”</option>`).join('');
+      fsel.value=it.under||'';if(fsel.selectedIndex<0)fsel.value='';fsel.onchange=()=>{it.under=fsel.value;focusId=it.id;render();changed(it.id)};
+      const lk=document.createElement('select');const qs=n=>n+' other question'+(n>1?'s':'');
+      lk.innerHTML=`<option value="0">Always shown</option>`+[1,2,3,4,5,6].map(n=>`<option value="h${n}">Appears after ${qs(n)} asked</option>`).join('')+[1,2,3,4,5,6].map(n=>`<option value="${n}">🔒 Shown locked until ${qs(n)} asked</option>`).join('');lk.value=it.lock?(it.hide?'h':'')+it.lock:'0';
+      lk.onchange=()=>{const v=lk.value;it.hide=v[0]==='h';it.lock=+v.replace('h','');if(!it.lock)it.hide=false;render();changed(it.id)};
+      const fl=document.createElement('label');fl.textContent='Shows up';const ll=document.createElement('label');ll.textContent='Lock';
+      const gw=document.createElement('label');gw.className='gochk';gw.innerHTML=`<input type="checkbox"${it.go?' checked':''}> Ends with the Apply button`;gw.querySelector('input').onchange=e=>{it.go=e.target.checked?'apply':undefined;changed(it.id)};
+      tr.append(fl,fsel,ll,lk,gw);
+      c.append(tr,vq,ta,mr);
+      const sib=()=>kidsE(it.under||''),move=dir=>{const s=sib(),i=s.indexOf(it),o=s[i+dir];if(!o)return;const a=CONV.items.indexOf(it),b=CONV.items.indexOf(o);CONV.items[a]=o;CONV.items[b]=it;focusId=it.id;render();changed(it.id)};
+      c.querySelector('.up').onclick=()=>move(-1);c.querySelector('.dn').onclick=()=>move(1);
+      c.querySelector('.more').onclick=()=>{openMore.has(it.id)?openMore.delete(it.id):openMore.add(it.id);tr.hidden=!openMore.has(it.id)};
+      c.querySelector('.del').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Really delete?';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('sure')}},3500);return}
+        CONV.items.forEach(x=>{if(x.under===it.id)x.under=it.under||''});CONV.items.splice(CONV.items.indexOf(it),1);render();changed()};
       d.append(c)});
-    const add=document.createElement('button');add.className='add';add.textContent='+ Add a question';
-    add.onclick=()=>{CONV.items.push({id:'q'+Date.now().toString(36),q:'A new question?',a:['Your answer.'],media:[]});render();changed();setTimeout(()=>{const l=d.querySelector('.qcard:last-of-type textarea');l&&(l.focus(),l.select())},50)};
-    d.append(add)};
+    const add=document.createElement('button');add.className='add';add.textContent='+ New opening question';add.onclick=()=>newItem('');
+    d.append(add);
+    if(sc)sc.scrollTop=top;
+    if(focusId){const c=d.querySelector(`.qcard[data-id="${focusId}"]`);focusId=null;if(c){const t=c.querySelector('textarea[data-q]');const r=c.getBoundingClientRect(),h=sc?sc.getBoundingClientRect():{top:0,bottom:innerHeight};if(r.top<h.top||r.bottom>h.bottom)c.scrollIntoView({block:'center',behavior:'smooth'});t&&t.focus({preventScroll:true})}}};
   render()}
 const txOut=()=>{const out={};Object.keys(TX0).forEach(k=>{if(TX[k]!==TX0[k])out[k]=TX[k]});return out};
 const DRAFT='saga-draft';
