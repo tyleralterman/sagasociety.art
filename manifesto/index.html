@@ -663,9 +663,9 @@ function convEditor(body,dirty){const d=document.createElement('details');d.open
       const fsel=document.createElement('select');const anc=id=>{let p=id,n=0;while(p&&n++<50){if(p===it.id)return true;const q=CONV.items.find(x=>x.id===p);p=q&&q.under}return false};
       fsel.innerHTML=`<option value="">At the start</option>`+CONV.items.filter(x=>x.id!==it.id&&!anc(x.id)).map(x=>`<option value="${esc(x.id)}"${(it.under||'')===x.id?' selected':''}>After “${esc(plain(x.q).slice(0,40))}”</option>`).join('');
       fsel.onchange=()=>{it.under=fsel.value;render();changed()};
-      const lk=document.createElement('select');lk.innerHTML=[0,1,2,3,4,5,6].map(n=>`<option value="${n}"${(it.lock||0)===n?' selected':''}>${n?'Hidden until '+n+' asked':'Always shown'}</option>`).join('');
+      const lk=document.createElement('select');lk.innerHTML=[0,1,2,3,4,5,6].map(n=>`<option value="${n}"${(it.lock||0)===n?' selected':''}>${n?'🔒 Locked until '+n+' other questions asked':'Unlocked'}</option>`).join('');
       lk.onchange=()=>{it.lock=+lk.value;changed()};
-      const fl=document.createElement('label');fl.textContent='Shows up';tr.append(fl,fsel,lk);
+      const fl=document.createElement('label');fl.textContent='Shows up';const ll=document.createElement('label');ll.textContent='Lock';tr.append(fl,fsel,ll,lk);
       c.append(tr,ql,area(it.q,v=>it.q=v),al,area(it.a.join('\n\n'),v=>it.a=v.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)),ah,mr);
       c.querySelector('.up').onclick=()=>{if(ix>0){CONV.items.splice(ix-1,0,CONV.items.splice(ix,1)[0]);render();changed()}};
       c.querySelector('.dn').onclick=()=>{if(ix<CONV.items.length-1){CONV.items.splice(ix+1,0,CONV.items.splice(ix,1)[0]);render();changed()}};
