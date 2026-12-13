@@ -649,7 +649,7 @@ Object.values(R).forEach(r=>{const i=new Image();i.src=r.bg});
 let db=null,owner=false,saved={},assetsNS=null;
 function convEditor(body,dirty){const d=document.createElement('details');d.open=true;d.innerHTML='<summary>About: your conversation</summary>';body.append(d);
   const redraw=id=>{clearTimeout(d._r);d._r=setTimeout(()=>{if(cur!=='about')return;rebuild();setTimeout(()=>{const box=view.querySelector('.talk');if(box&&id&&id!=='start'&&CONV.items.some(x=>x.id===id))talk(box,id)},80)},700)};const changed=id=>{dirty();redraw(id)};
-  const area=(v,on,id)=>{const t=document.createElement('textarea');t.rows=1;t.value=v;const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};t.oninput=()=>{on(t.value);fit();changed(id)};setTimeout(fit,30);return t};
+  const area=(v,on,id)=>{const t=document.createElement('textarea');t.rows=1;t.value=v;const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};t.oninput=()=>{on(t.value);fit();changed(id)};t._fit=fit;setTimeout(fit,30);return t};
   // the conversation as a tree: each card is the visitor's line and Tyler's answer; "+ Reply" adds the next line under it
   const openMore=new Set();let focusId=null;
   const byId=id=>CONV.items.find(x=>x.id===id);
@@ -660,7 +660,7 @@ function convEditor(body,dirty){const d=document.createElement('details');d.open
     // put it after the parent's last descendant, so the list order matches what visitors see
     let at=CONV.items.length-1;if(under){const fam=new Set([under]);let grew=true;while(grew){grew=false;CONV.items.forEach(x=>{if(fam.has(x.under||'')&&!fam.has(x.id)){fam.add(x.id);grew=true}})}
       at=Math.max(...CONV.items.map((x,i)=>fam.has(x.id)?i:-1))}CONV.items.splice(at+1,0,it);focusId=it.id;render();changed(it.id)};
-  const render=()=>{const sc=d.closest('.body')||d.parentElement,top=sc?sc.scrollTop:0;
+  const render=()=>{const sc=d.closest('.body')||d.parentElement,top=sc?sc.scrollTop:0;d.style.minHeight=d.offsetHeight+'px';
     d.querySelectorAll(':scope>:not(summary)').forEach(e=>e.remove());
     const gl=document.createElement('label');gl.textContent='Greeting (what you say first)';d.append(gl,area(CONV.greeting,v=>CONV.greeting=v,'start'));
     const tip=document.createElement('p');tip.className='hint2';tip.textContent='Each card is one exchange: what the visitor asks, then what you say. "+ Reply" adds what they can say next.';d.append(tip);
@@ -699,7 +699,7 @@ function convEditor(body,dirty){const d=document.createElement('details');d.open
       d.append(c)});
     const add=document.createElement('button');add.className='add';add.textContent='+ New opening question';add.onclick=()=>newItem('');
     d.append(add);
-    if(sc)sc.scrollTop=top;
+    d.querySelectorAll('textarea').forEach(t=>t._fit&&t._fit());d.style.minHeight='';if(sc)sc.scrollTop=top;
     if(focusId){const c=d.querySelector(`.qcard[data-id="${focusId}"]`);focusId=null;if(c){const t=c.querySelector('textarea[data-q]');const r=c.getBoundingClientRect(),h=sc?sc.getBoundingClientRect():{top:0,bottom:innerHeight};if(r.top<h.top||r.bottom>h.bottom)c.scrollIntoView({block:'center',behavior:'smooth'});t&&t.focus({preventScroll:true})}}};
   render()}
 const txOut=()=>{const out={};Object.keys(TX0).forEach(k=>{if(TX[k]!==TX0[k])out[k]=TX[k]});return out};
