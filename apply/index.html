@@ -128,6 +128,14 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .talk button.opt.seen{color:#cdbf9f;opacity:.72}
 .talk button.opt.secret{color:#ffe7a8;border-left-color:#f3d79a;text-shadow:0 0 10px rgba(255,220,140,.55);animation:secretIn .9s ease-out}
 .talk button.opt.back{font-style:italic;color:#cdbf9f;border-left-color:transparent}
+.talk button.opt.locked{color:#9d8f76;cursor:not-allowed;border-left-color:rgba(157,143,118,.4)}
+.talk button.opt.locked .padlock{font-size:.85em;filter:grayscale(.3)}
+.talk button.opt.locked .why{display:block;font-size:.8em;color:#ff9a8a;font-style:italic;margin-top:.3cqh}
+.talk button.opt.nope{animation:nope .55s ease-out;border-left-color:#e0473a}
+@keyframes nope{0%{background:rgba(224,71,58,.55);box-shadow:0 0 0 0 rgba(224,71,58,.7)}100%{background:rgba(224,71,58,0);box-shadow:0 0 0 14px rgba(224,71,58,0)}}
+#view.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px) rotate(-.4deg)}40%,60%{transform:translateX(7px) rotate(.4deg)}}
+@media(prefers-reduced-motion:reduce){#view.shake{animation:none}}
 @keyframes secretIn{from{opacity:0;transform:translateX(-6px)}}
 .talk button.opt:hover,.talk button.opt:focus-visible{background:rgba(201,164,90,.14);border-color:#f3d79a}
 .talk button.opt::before{content:"› ";color:#c9a45a}
@@ -318,7 +326,7 @@ const TX0={'label.home':'Plaza','label.about':'About','label.manifesto':'Manifes
  'home.brief':'A club for making games as art · Thursdays from Jan 21 · Brooklyn',
  'mani.title':'Manifesto','mani.soon':'Being written. Coming soon.',
  'apply.title':'Apply','apply.soon':'The application form opens here soon.','apply.meta':'Thursdays · Jan 21 – Mar 4, 2027 · Fractal Campus, Brooklyn',
- 'about.name':'Tyler','about.back':'‹ Back','about.else':'What else would you like to know?','sign.soon':'Coming soon','about.more':'Click to continue',
+ 'about.name':'Tyler','about.back':'‹ Back','about.locked':'Locked until you ask more questions first','about.else':'What else would you like to know?','sign.soon':'Coming soon','about.more':'Click to continue',
  'd.start':"Oh, hello there. I suppose you have questions....",
  'd.what':'SAGA is a post-code club for people exploring the potential of games as art.',
  'd.what2':'We use generative AI as a tool, so that even nontechnical amateurs can beam their wild visions directly into the computer.',
@@ -332,8 +340,8 @@ const TX0={'label.home':'Plaza','label.about':'About','label.manifesto':'Manifes
 const TXG=[['The plaza (home)',['home.title','home.tag','home.p','home.whenL','home.when','home.datesL','home.dates','home.whereL','home.where','home.brief']],
  ['Signs and buttons',['label.home','label.about','label.manifesto','label.apply','sign.soon']],
  ['Manifesto',['mani.title','mani.soon']],['Apply',['apply.title','apply.soon','apply.meta']],
- ['About: labels',['about.name','about.more','about.back','about.else','q.go-apply']]];
-const TXN={'about.back':'Back button (in a branch)','about.else':'Line after Back','sign.soon':'Under the Manifesto sign','q.go-apply':'Button after “How do I join?”','home.brief':'Phone summary line','home.p':'Paragraph','home.whenL':'Label','home.datesL':'Label','home.whereL':'Label','about.more':'Continue hint','about.name':'Name tag'};
+ ['About: labels',['about.name','about.more','about.back','about.else','about.locked','q.go-apply']]];
+const TXN={'about.locked':'Message on a locked question','about.back':'Back button (in a branch)','about.else':'Line after Back','sign.soon':'Under the Manifesto sign','q.go-apply':'Button after “How do I join?”','home.brief':'Phone summary line','home.p':'Paragraph','home.whenL':'Label','home.datesL':'Label','home.whereL':'Label','about.more':'Continue hint','about.name':'Name tag'};
 const TX={...TX0};const E=k=>esc(TX[k]??'');
 // links in any text: [words](https://…) for another site, [words](#apply) for a realm here (#plaza #about #manifesto #apply)
 const rich=s=>esc(s??'').replace(/\[([^\]]+)\]\(((?:https:\/\/|mailto:)[^\s)]+|#[a-z]+)\)/g,(m,t,u)=>`<a class="lk" href="${u}"${u[0]==='#'?'':' target="_blank" rel="noopener"'}>${t}</a>`);
@@ -376,17 +384,19 @@ function lightbox(src){let lb=document.getElementById('lb');if(!lb){lb=document.
 // the conversation is a tree: a question can follow another (under), and one can stay hidden until enough questions
 // have been asked (lock); asked questions are remembered for this visit and shown dimmer
 const SEEN=new Set();
-const kidsOf=p=>CONV.items.filter(x=>(x.under||'')===p&&(!x.lock||SEEN.size>=x.lock));
-const optBtn=x=>`<button class="opt${SEEN.has(x.id)?' seen':''}${x.lock?' secret':''}" data-k="${esc(x.id)}">${esc(x.q)}</button>`;
+const kidsOf=p=>CONV.items.filter(x=>(x.under||'')===p);const shut=x=>x.lock&&SEEN.size<x.lock;
+const optBtn=x=>shut(x)?`<button class="opt locked" data-k="lock:${esc(x.id)}" aria-disabled="true"><span class="padlock" aria-hidden="true">🔒</span> ${esc(x.q)}</button>`:`<button class="opt${SEEN.has(x.id)?' seen':''}${x.lock?' secret':''}" data-k="${esc(x.id)}">${esc(x.q)}</button>`;
 function optsHTML(it,id){const out=[];if(it.go)out.push(`<button class="opt" data-k="go-apply">${E('q.go-apply')}</button>`);
   if(id==='start'){kidsOf('').forEach(x=>out.push(optBtn(x)));return out.join('')}
   const kids=kidsOf(id),lvl=it.under||'';kids.forEach(x=>out.push(optBtn(x)));
   kidsOf(lvl).filter(x=>x.id!==id).forEach(x=>out.push(optBtn(x)));
   if(lvl){const par=CONV.items.find(x=>x.id===lvl),up=par?(par.under||''):'';out.push(`<button class="opt back" data-k="back:${esc(up)}">${E('about.back')}</button>`)}
   return out.join('')}
+function denied(box,b){const pn=document.getElementById('view');b.classList.remove('nope');pn.classList.remove('shake');void b.offsetWidth;b.classList.add('nope');pn.classList.add('shake');
+  let t=b.querySelector('.why');if(!t){t=document.createElement('span');t.className='why';b.append(t)}t.textContent=TX['about.locked'];clearTimeout(b._w);b._w=setTimeout(()=>{t.remove();b.classList.remove('nope');pn.classList.remove('shake')},2200)}
 function talkLevel(box,lvl){const line=box.querySelector('.line'),opts=box.querySelector('.opts'),md=box.querySelector('.media');if(md)md.remove();
   line.onclick=null;opts.onclick=null;line.innerHTML=rich(TX['about.else']||'');const pseudo=lvl?CONV.items.find(x=>x.id===lvl):null;
-  opts.innerHTML=lvl&&pseudo?optsHTML(pseudo,lvl):optsHTML({},'start');opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)});dispatchEvent(new Event('saga-layout'))}
+  opts.innerHTML=lvl&&pseudo?optsHTML(pseudo,lvl):optsHTML({},'start');opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;if(k.startsWith('lock:'))denied(box,b);else if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)});dispatchEvent(new Event('saga-layout'))}
 function talk(box,id,step=0){
   if(id==='go-apply'){go('apply');return}
   const it=id==='start'?{a:[CONV.greeting],media:[]}:CONV.items.find(x=>x.id===id);if(!it)return talk(box,'start');
@@ -398,7 +408,7 @@ function talk(box,id,step=0){
     else{line.onclick=null;opts.onclick=null;line.insertAdjacentHTML('afterend',mediaHTML(it.media));
       box.querySelectorAll('.media .pic').forEach(b=>b.onclick=e=>{e.stopPropagation();lightbox(b.dataset.src)});
       if(id!=='start')SEEN.add(id);opts.innerHTML=optsHTML(it,id);opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;
-        if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)})}
+        if(k.startsWith('lock:'))denied(box,b);else if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)})}
     dispatchEvent(new Event('saga-layout'))};
   const tm=setInterval(()=>{i+=2;line.textContent=flat.slice(0,i);if(i>=flat.length)finish()},18);
   line.onclick=()=>{if(!done)finish()};
