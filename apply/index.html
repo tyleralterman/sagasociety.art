@@ -698,7 +698,9 @@ let pd0=null;document.addEventListener('pointerdown',e=>{pd0=[e.clientX,e.client
 document.addEventListener('click',e=>{if(cur!=='about')return;if(pd0&&Math.hypot(e.clientX-pd0[0],e.clientY-pd0[1])>8)return;
   if(e.target.closest('a,button,input,textarea,select,label,iframe,video,.sign,.wp,#ed,#hud,#lb,.media,.talk .line,.talk .opts'))return;
   const box=view.querySelector('.talk');if(box&&box._adv)box._adv()});
-document.addEventListener('pointerover',e=>{const t=e.target.closest&&e.target.closest('.tdog .perch,.tdog .me-hit');if(!t)return;const d=t.closest('.tdog'),c=t.classList.contains('perch')?'poke':'quirk';if(d.classList.contains(c))return;d.classList.add(c);setTimeout(()=>d.classList.remove(c),c==='poke'?1000:1300)});
+document.addEventListener('pointerover',e=>{const t=e.target.closest&&e.target.closest('.tdog .perch,.tdog .me-hit');if(!t)return;const d=t.closest('.tdog'),c=t.classList.contains('perch')?'poke':'quirk';if(d.classList.contains(c))return;d.classList.add(c);sfx(c==='poke'?(SFXN=(SFXN+1)%2,'chirp'+(SFXN+1)):'hm');setTimeout(()=>d.classList.remove(c),c==='poke'?1000:1300)});
+// little hover sounds (ElevenLabs takes): the bird chirps, Tyler goes 'hm?'. Browsers allow them once the visitor has clicked or tapped
+let SFXN=0;const SFXA={};const sfx=n=>{try{const a=SFXA[n]||(SFXA[n]=new Audio('sfx/'+n+'.mp3'));a.volume=n==='hm'?.75:.55;a.currentTime=0;a.play().catch(()=>{})}catch{}};
 addEventListener('popstate',route);addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const a=e.target.closest('a.lk');if(!a||document.body.classList.contains('editing'))return;const u=a.getAttribute('href');if(!u.startsWith('#'))return;e.preventDefault();let r=u.slice(1)||'home';if(r==='plaza')r='home';if(R[r])go(r)});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const sc=view.querySelector('.scene');if(!sc)return;if(isNarrow()!==N)rebuild();else layout(sc)},120)});
