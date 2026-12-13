@@ -249,7 +249,7 @@ body.editing [data-t]{outline:1px dashed rgba(243,215,154,.7);outline-offset:3px
 #ed .qcard.locked{background:#f6f2fb;border-color:#d9cdec}
 #ed .szl{display:grid;grid-template-columns:1fr 120px 42px auto;align-items:center;gap:8px;margin:8px 0}#ed .szl input{width:100%}#ed .szl b{font:600 12px system-ui;color:#555;text-align:right}
 #ed .trow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}
-#ed .trow label{margin:0;font-size:12px}
+#ed .trow label{margin:0;font-size:12px}#ed .trow .gochk{display:flex;gap:5px;align-items:center;flex-basis:100%}
 #ed .trow select{font:13px system-ui,sans-serif;padding:4px 6px;border:1px solid #d9d4ca;border-radius:6px;background:#fff;max-width:100%}
 #ed .qhead{display:flex;align-items:center;gap:6px;margin-top:8px}
 #ed .qhead b{flex:1;font-size:12px;color:#7a7468;font-weight:600}
@@ -665,7 +665,7 @@ function convEditor(body,dirty){const d=document.createElement('details');d.open
       fsel.onchange=()=>{it.under=fsel.value;render();changed()};
       const lk=document.createElement('select');lk.innerHTML=[0,1,2,3,4,5,6].map(n=>`<option value="${n}"${(it.lock||0)===n?' selected':''}>${n?'🔒 Locked until '+n+' other questions asked':'Unlocked'}</option>`).join('');
       lk.onchange=()=>{it.lock=+lk.value;changed()};
-      const fl=document.createElement('label');fl.textContent='Shows up';const ll=document.createElement('label');ll.textContent='Lock';tr.append(fl,fsel,ll,lk);
+      const fl=document.createElement('label');fl.textContent='Shows up';const ll=document.createElement('label');ll.textContent='Lock';tr.append(fl,fsel,ll,lk);const gw=document.createElement('label');gw.className='gochk';gw.innerHTML=`<input type="checkbox"${it.go?' checked':''}> Ends with the Apply button`;gw.querySelector('input').onchange=e=>{it.go=e.target.checked?'apply':undefined;changed()};tr.append(gw);
       c.append(tr,ql,area(it.q,v=>it.q=v),al,area(it.a.join('\n\n'),v=>it.a=v.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)),ah,mr);
       c.querySelector('.up').onclick=()=>{if(ix>0){CONV.items.splice(ix-1,0,CONV.items.splice(ix,1)[0]);render();changed()}};
       c.querySelector('.dn').onclick=()=>{if(ix<CONV.items.length-1){CONV.items.splice(ix+1,0,CONV.items.splice(ix,1)[0]);render();changed()}};
