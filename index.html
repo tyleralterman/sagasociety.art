@@ -358,7 +358,7 @@ const TX0={'label.home':'Plaza','label.about':'About','label.manifesto':'Manifes
  'home.brief':'A club for making games as art · Thursdays from Jan 21 · Brooklyn',
  'mani.title':'Manifesto','mani.soon':'Being written. Coming soon.',
  'apply.title':'Apply','apply.soon':'The application form opens here soon.','apply.meta':'Thursdays · Jan 21 – Mar 4, 2027 · Fractal Campus, Brooklyn',
- 'about.name':'Tyler','size.title':'1','size.tag':'1','size.para':'1','size.dets':'1','size.sign':'1','size.who':'1','size.line':'1','size.opt':'1','size.h2':'1','size.ptext':'1','about.back':'‹ Back','about.locked':'Locked until you ask more questions first','about.else':'What else would you like to know?','sign.soon':'Coming soon','about.more':'Click to continue',
+ 'about.name':'Tyler','size.title':'1','size.tag':'1','size.para':'1','size.dets':'1','size.sign':'1','size.who':'1','size.line':'1','size.opt':'1','size.h2':'1','size.ptext':'1','about.back':'‹ Back','about.other':'I have some other questions','about.locked':'Locked until you ask more questions first','about.else':'What else would you like to know?','sign.soon':'Coming soon','about.more':'Click to continue',
  'd.start':"Oh, hello there. I suppose you have questions....",
  'd.what':'SAGA is a post-code club for people exploring the potential of games as art.',
  'd.what2':'We use generative AI as a tool, so that even nontechnical amateurs can beam their wild visions directly into the computer.',
@@ -373,8 +373,8 @@ const TXG=[['The plaza (home)',['home.title','home.tag','home.p','home.whenL','h
  ['Signs and buttons',['label.home','label.about','label.manifesto','label.apply','sign.soon']],
  ['Manifesto',['mani.title','mani.soon']],['Apply',['apply.title','apply.soon','apply.meta']],
  ['Text sizes',['size.title','size.tag','size.para','size.dets','size.sign','size.who','size.line','size.opt','size.h2','size.ptext']],
- ['About: labels',['about.name','about.more','about.back','about.else','about.locked','q.go-apply']]];
-const TXN={'size.title':'Plaza title','size.tag':'Plaza subtitle','size.para':'Plaza paragraph','size.dets':'Plaza When / Dates / Where','size.sign':'Signs','size.who':'About: name tag','size.line':'About: your words','size.opt':'About: questions','size.h2':'Manifesto and Apply titles','size.ptext':'Manifesto and Apply text','about.locked':'Message on a locked question','about.back':'Back button (in a branch)','about.else':'Line after Back','sign.soon':'Under the Manifesto sign','q.go-apply':'Button after “How do I join?”','home.brief':'Phone summary line','home.p':'Paragraph','home.whenL':'Label','home.datesL':'Label','home.whereL':'Label','about.more':'Continue hint','about.name':'Name tag'};
+ ['About: labels',['about.name','about.more','about.other','about.back','about.else','about.locked','q.go-apply']]];
+const TXN={'about.other':'Last choice after an answer','size.title':'Plaza title','size.tag':'Plaza subtitle','size.para':'Plaza paragraph','size.dets':'Plaza When / Dates / Where','size.sign':'Signs','size.who':'About: name tag','size.line':'About: your words','size.opt':'About: questions','size.h2':'Manifesto and Apply titles','size.ptext':'Manifesto and Apply text','about.locked':'Message on a locked question','about.back':'Back button (in a branch)','about.else':'Line after Back','sign.soon':'Under the Manifesto sign','q.go-apply':'Button after “How do I join?”','home.brief':'Phone summary line','home.p':'Paragraph','home.whenL':'Label','home.datesL':'Label','home.whereL':'Label','about.more':'Continue hint','about.name':'Name tag'};
 const TX={...TX0};const E=k=>esc(TX[k]??'');
 // links in any text: [words](https://…) for another site, [words](#apply) for a realm here (#plaza #about #manifesto #apply)
 // a YouTube address standing alone (or written as [words](youtube address)) becomes a video in the reply
@@ -424,15 +424,18 @@ const kidsOf=p=>CONV.items.filter(x=>(x.under||'')===p);const shut=x=>x.lock&&SE
 const optBtn=x=>shut(x)?`<button class="opt locked" data-k="lock:${esc(x.id)}" aria-disabled="true"><span class="padlock" aria-hidden="true">🔒</span> ${esc(x.q)}</button>`:`<button class="opt${SEEN.has(x.id)?' seen':''}${x.lock?' secret':''}" data-k="${esc(x.id)}">${esc(x.q)}</button>`;
 function optsHTML(it,id){const out=[];if(it.go)out.push(`<button class="opt" data-k="go-apply">${E('q.go-apply')}</button>`);
   if(id==='start'){kidsOf('').forEach(x=>out.push(optBtn(x)));return out.join('')}
+  // after an answer: its follow-ups (if any), then one way out, "I have some other questions", back to the list it came from
   const kids=kidsOf(id),lvl=it.under||'';kids.forEach(x=>out.push(optBtn(x)));
-  kidsOf(lvl).filter(x=>x.id!==id).forEach(x=>out.push(optBtn(x)));
+  out.push(`<button class="opt back" data-k="back:${esc(lvl)}">${E('about.other')}</button>`);
+  return out.join('')}
+function levelHTML(lvl){const out=[];kidsOf(lvl).forEach(x=>out.push(optBtn(x)));
   if(lvl){const par=CONV.items.find(x=>x.id===lvl),up=par?(par.under||''):'';out.push(`<button class="opt back" data-k="back:${esc(up)}">${E('about.back')}</button>`)}
   return out.join('')}
 function denied(box,b){const pn=document.getElementById('view');b.classList.remove('nope');pn.classList.remove('shake');void b.offsetWidth;b.classList.add('nope');pn.classList.add('shake');
   let t=b.querySelector('.why');if(!t){t=document.createElement('span');t.className='why';b.append(t)}t.textContent=TX['about.locked'];clearTimeout(b._w);b._w=setTimeout(()=>{t.remove();b.classList.remove('nope');pn.classList.remove('shake')},2200)}
 function talkLevel(box,lvl){const line=box.querySelector('.line'),opts=box.querySelector('.opts'),md=box.querySelector('.media');if(md)md.remove();
   line.onclick=null;opts.onclick=null;line.innerHTML=rich(TX['about.else']||'');const pseudo=lvl?CONV.items.find(x=>x.id===lvl):null;
-  opts.innerHTML=lvl&&pseudo?optsHTML(pseudo,lvl):optsHTML({},'start');opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;if(k.startsWith('lock:'))denied(box,b);else if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)});dispatchEvent(new Event('saga-layout'))}
+  opts.innerHTML=levelHTML(lvl&&pseudo?lvl:'');opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;if(k.startsWith('lock:'))denied(box,b);else if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)});dispatchEvent(new Event('saga-layout'))}
 function talk(box,id,step=0){
   if(id==='go-apply'){go('apply');return}
   const it=id==='start'?{a:[CONV.greeting],media:[]}:CONV.items.find(x=>x.id===id);if(!it)return talk(box,'start');
