@@ -668,7 +668,7 @@ let musStarted=false;const musBtn=document.createElement('button');musBtn.id='mu
   <circle cx="54" cy="11" r="4" fill="#c9c2b4" stroke="#4a4038" stroke-width="1"/>
   <g class="arm"><path d="M54 11 L52 34 L44 41" stroke="#e8e1d2" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="40.5" y="38.5" width="6" height="4" rx="1" transform="rotate(40 43.5 40.5)" fill="#e8e1d2" stroke="#4a4038" stroke-width=".6"/></g>
   <circle cx="56" cy="44" r="1.6" class="led"/></svg><span class="tt-notes" aria-hidden="true"><b>♪</b><b>♫</b><b>♪</b></span>`;
-musBtn.onclick=e=>{e.stopPropagation();musOn=!musOn;try{localStorage.setItem('saga-music',musOn?'on':'off')}catch{}musStarted=true;musSync()};
+musBtn.onclick=e=>{e.stopPropagation();musOn=musStarted?!musOn:true;try{localStorage.setItem('saga-music',musOn?'on':'off')}catch{}musStarted=true;musSync()};
 const musStart=e=>{if(musStarted||(e&&e.target&&e.target.closest&&e.target.closest('#mus')))return;musStarted=true;musSync()};
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,musStart,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',musSync);
