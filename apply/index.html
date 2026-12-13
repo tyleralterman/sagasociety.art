@@ -420,7 +420,7 @@ function lightbox(src){let lb=document.getElementById('lb');if(!lb){lb=document.
 // the conversation is a tree: a question can follow another (under), and one can stay hidden until enough questions
 // have been asked (lock); asked questions are remembered for this visit and shown dimmer
 const SEEN=new Set();
-const kidsOf=p=>CONV.items.filter(x=>(x.under||'')===p);const shut=x=>x.lock&&SEEN.size<x.lock;
+const kidsOf=p=>CONV.items.filter(x=>(x.under||'')===p&&!(x.hide&&shut(x)));const shut=x=>x.lock&&SEEN.size<x.lock;
 const optBtn=x=>shut(x)?`<button class="opt locked" data-k="lock:${esc(x.id)}" aria-disabled="true"><span class="padlock" aria-hidden="true">🔒</span> ${esc(x.q)}</button>`:`<button class="opt${SEEN.has(x.id)?' seen':''}${x.lock?' secret':''}" data-k="${esc(x.id)}">${esc(x.q)}</button>`;
 function optsHTML(it,id){const out=[];if(it.go)out.push(`<button class="opt" data-k="go-apply">${E('q.go-apply')}</button>`);
   if(id==='start'){kidsOf('').forEach(x=>out.push(optBtn(x)));return out.join('')}
@@ -662,9 +662,10 @@ function convEditor(body,dirty){const d=document.createElement('details');d.open
       const tr=document.createElement('div');tr.className='trow';
       const fsel=document.createElement('select');const anc=id=>{let p=id,n=0;while(p&&n++<50){if(p===it.id)return true;const q=CONV.items.find(x=>x.id===p);p=q&&q.under}return false};
       fsel.innerHTML=`<option value="">At the start</option>`+CONV.items.filter(x=>x.id!==it.id&&!anc(x.id)).map(x=>`<option value="${esc(x.id)}"${(it.under||'')===x.id?' selected':''}>After “${esc(plain(x.q).slice(0,40))}”</option>`).join('');
-      fsel.onchange=()=>{it.under=fsel.value;render();changed()};
-      const lk=document.createElement('select');lk.innerHTML=[0,1,2,3,4,5,6].map(n=>`<option value="${n}"${(it.lock||0)===n?' selected':''}>${n?'🔒 Locked until '+n+' other questions asked':'Unlocked'}</option>`).join('');
-      lk.onchange=()=>{it.lock=+lk.value;changed()};
+      fsel.value=it.under||'';if(fsel.selectedIndex<0)fsel.value='';fsel.onchange=()=>{it.under=fsel.value;render();changed()};
+      const lk=document.createElement('select');const qs=n=>n+' other question'+(n>1?'s':'');const cur=it.lock?(it.hide?'h':'')+it.lock:'0';
+      lk.innerHTML=`<option value="0">Always shown</option>`+[1,2,3,4,5,6].map(n=>`<option value="h${n}">Appears after ${qs(n)} asked</option>`).join('')+[1,2,3,4,5,6].map(n=>`<option value="${n}">🔒 Shown locked until ${qs(n)} asked</option>`).join('');lk.value=cur;
+      lk.onchange=()=>{const v=lk.value;it.hide=v[0]==='h';it.lock=+v.replace('h','');if(!it.lock)it.hide=false;changed()};
       const fl=document.createElement('label');fl.textContent='Shows up';const ll=document.createElement('label');ll.textContent='Lock';tr.append(fl,fsel,ll,lk);const gw=document.createElement('label');gw.className='gochk';gw.innerHTML=`<input type="checkbox"${it.go?' checked':''}> Ends with the Apply button`;gw.querySelector('input').onchange=e=>{it.go=e.target.checked?'apply':undefined;changed()};tr.append(gw);
       c.append(tr,ql,area(it.q,v=>it.q=v),al,area(it.a.join('\n\n'),v=>it.a=v.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)),ah,mr);
       c.querySelector('.up').onclick=()=>{if(ix>0){CONV.items.splice(ix-1,0,CONV.items.splice(ix,1)[0]);render();changed()}};
@@ -733,7 +734,7 @@ const _setHud=setHud;setHud=function(){_setHud();if(owner&&db)hud.insertAdjacent
 hud.addEventListener('click',e=>{if(e.target.closest('.pen')){e.stopImmediatePropagation();editor()}},true);
 (async()=>{try{if(!window.claude||!claude.use)return;const user=await claude.use('user');owner=user?!!(await user.isOwner()):false;db=await claude.use('db');if(!db)return;
   db.doc('site/conv').onSnapshot(s=>{if(document.body.classList.contains('editing'))return;const d=s.exists?s.data():null;
-    if(d&&Array.isArray(d.items)){CONV={greeting:typeof d.greeting==='string'?d.greeting:CONV0.greeting,items:d.items.filter(x=>x&&x.id&&typeof x.q==='string').map(x=>({id:String(x.id),q:x.q,a:(Array.isArray(x.a)?x.a:[]).filter(t=>typeof t==='string'),media:(Array.isArray(x.media)?x.media:[]).filter(m=>m&&okUrl(m.url)),go:x.go==='apply'?'apply':undefined,under:typeof x.under==='string'?x.under:'',lock:Math.max(0,Math.min(20,parseInt(x.lock)||0))}))};if(cur==='about')rebuild()}},()=>{});
+    if(d&&Array.isArray(d.items)){CONV={greeting:typeof d.greeting==='string'?d.greeting:CONV0.greeting,items:d.items.filter(x=>x&&x.id&&typeof x.q==='string').map(x=>({id:String(x.id),q:x.q,a:(Array.isArray(x.a)?x.a:[]).filter(t=>typeof t==='string'),media:(Array.isArray(x.media)?x.media:[]).filter(m=>m&&okUrl(m.url)),go:x.go==='apply'?'apply':undefined,under:typeof x.under==='string'?x.under:'',lock:Math.max(0,Math.min(20,parseInt(x.lock)||0)),hide:x.hide===true||undefined}))};if(cur==='about')rebuild()}},()=>{});
   assetsNS=await claude.use('assets').catch(()=>null);
   db.doc('site/text').onSnapshot(s=>{const d=s.exists?s.data():{};saved=d;if(document.body.classList.contains('editing'))return;applyTX(d);refresh()},()=>{});
   if(owner){setHud();const dr=getDraft();if(dr){setTimeout(async()=>{applyTX(dr.tx);CONV=dr.conv;refresh();
