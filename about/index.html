@@ -725,14 +725,14 @@ let pd0=null;document.addEventListener('pointerdown',e=>{pd0=[e.clientX,e.client
 document.addEventListener('click',e=>{if(cur!=='about')return;if(pd0&&Math.hypot(e.clientX-pd0[0],e.clientY-pd0[1])>8)return;
   if(e.target.closest('a,button,input,textarea,select,label,iframe,video,.sign,.wp,#ed,#hud,#lb,.media,.talk .line,.talk .opts'))return;
   const box=view.querySelector('.talk');if(box&&box._adv)box._adv()});
-document.addEventListener('pointerover',e=>{const t=e.target.closest&&e.target.closest('.tdog .perch,.tdog .me-hit');if(!t)return;const d=t.closest('.tdog'),c=t.classList.contains('perch')?'poke':'quirk';if(d.classList.contains(c))return;d.classList.add(c);sfx(c==='poke'?(SFXN=(SFXN+1)%2,'chirp'+(SFXN+1)):'hm');setTimeout(()=>d.classList.remove(c),c==='poke'?1000:1300)});
+document.addEventListener('pointerover',e=>{const t=e.target.closest&&e.target.closest('.tdog .perch,.tdog .me-hit');if(!t)return;const d=t.closest('.tdog'),c=t.classList.contains('perch')?'poke':'quirk';if(!d.classList.contains('pooping')){birdPoop(d,true);poopSoon(false);return}if(d.classList.contains(c))return;d.classList.add(c);sfx(c==='poke'?(SFXN=(SFXN+1)%2,'chirp'+(SFXN+1)):'hm');setTimeout(()=>d.classList.remove(c),c==='poke'?1000:1300)});
 // little hover sounds (ElevenLabs takes): the bird chirps, Tyler goes 'hm?'. Browsers allow them once the visitor has clicked or tapped
 // the bird's little routine: every so often it squawks and flaps (so you look), then poops on Tyler's head
 let poopT=null;const RM=matchMedia('(prefers-reduced-motion: reduce)');
-function birdPoop(d){if(RM.matches)return;d.classList.remove('squawk','pooping');void d.offsetWidth;d.classList.add('squawk');sfx('squawk');
+function birdPoop(d,byHand){if(RM.matches&&!byHand)return;d.classList.remove('squawk','pooping');void d.offsetWidth;d.classList.add('squawk');sfx('squawk');
   setTimeout(()=>d.classList.add('pooping'),950);setTimeout(()=>d.classList.remove('squawk'),1300);setTimeout(()=>d.classList.remove('pooping'),950+5300)}
 function poopSoon(first){clearTimeout(poopT);poopT=setTimeout(()=>{const d=view.querySelector('.scene[data-id="about"] .tdog');if(!d)return;
-  if(!document.hidden&&!d.classList.contains('pooping'))birdPoop(d);poopSoon(false)},first?5500+Math.random()*2500:26000+Math.random()*18000)}
+  if(!document.hidden&&!d.classList.contains('pooping'))birdPoop(d);poopSoon(false)},first?2200:16000+Math.random()*8000)}
 window.__poop=()=>{const d=view.querySelector('.tdog');d&&birdPoop(d)};
 let SFXN=0;const SFXA={};const sfx=n=>{try{const a=SFXA[n]||(SFXA[n]=new Audio('sfx/'+n+'.mp3'));a.volume=n==='hm'?.75:n==='squawk'?.5:.55;a.currentTime=0;a.play().catch(()=>{})}catch{}};
 addEventListener('popstate',route);addEventListener('hashchange',route);
