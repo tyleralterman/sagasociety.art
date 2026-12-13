@@ -154,6 +154,10 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 @keyframes armBreath{50%{translate:0 -5px}}
 /* the realm bar: every realm one tap away, on every screen */
 #hud{position:fixed;z-index:30;top:12px;right:14px;display:flex;gap:6px;align-items:center}
+#hud #mus{all:unset;box-sizing:border-box;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:#f6eedb;background:rgba(14,10,24,.55);border:1px solid rgba(243,215,154,.55);position:relative;transition:background .2s,scale .15s}
+#hud #mus:hover{background:rgba(14,10,24,.8);scale:1.06}#hud #mus:focus-visible{outline:2px solid #f3d79a;outline-offset:2px}
+#hud #mus i{position:absolute;width:20px;height:2px;background:#f6eedb;border-radius:2px;rotate:-45deg;opacity:0;transition:opacity .15s}
+#hud #mus.off{color:rgba(246,238,219,.6)}#hud #mus.off i{opacity:.85}
 #hud button{border:0;cursor:pointer;height:32px;min-width:86px;padding:0 13px;background:url(img/enamel_plate.webp) center/100% 100% no-repeat;font:700 12px/1 Cinzel,Georgia,serif;letter-spacing:.1em;color:#f6eedb;text-shadow:0 1px 0 rgba(6,10,40,.55);filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));transition:transform .2s,filter .2s,opacity .2s}
 #hud button:hover,#hud button:focus-visible{transform:translateY(-1px);filter:drop-shadow(0 2px 4px rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,236,170,.7));outline:none}
 #hud button.cur{opacity:.5;cursor:default;transform:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
@@ -456,7 +460,7 @@ function wireVid(w){const v=w.querySelector('video'),pb=w.querySelector('.vplay'
   const sync=()=>{w.classList.toggle('on',!v.paused);pb.setAttribute('aria-label',v.paused?'Play':'Pause')};
   w.onclick=e=>{e.stopPropagation();if(e.target.closest('.vfs'))return;if(v.paused){document.querySelectorAll('.talk .vid video').forEach(o=>o!==v&&o.pause());v.play().catch(()=>{})}else v.pause()};
   fs.onclick=e=>{e.stopPropagation();(v.requestFullscreen||v.webkitEnterFullscreen||v.webkitRequestFullscreen||(()=>{})).call(v)};
-  v.addEventListener('play',sync);v.addEventListener('pause',sync);v.addEventListener('ended',()=>{v.currentTime=0.1;sync()});
+  v.addEventListener('play',()=>{sync();musHold(true)});v.addEventListener('pause',()=>{sync();musHold(false)});v.addEventListener('ended',()=>{v.currentTime=0.1;sync()});
   v.addEventListener('waiting',()=>w.classList.add('wait'));v.addEventListener('playing',()=>w.classList.remove('wait'));sync()}
 function talk(box,id,step=0){
   if(id==='go-apply'){go('apply');return}
@@ -635,7 +639,20 @@ function pannable(sc,st,ui,r){
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   st.addEventListener('click',e=>{if(st._dragged&&performance.now()-st._dragged<250){e.stopPropagation();e.preventDefault()}},true);
 }
-function setHud(){hud.innerHTML=''}
+// music: the game's market theme (T-DOG's own take), looping softly. Browsers only let sound start after a visitor's
+// first tap or key, so it starts then; the ♪ button turns it off and on, and the choice is remembered
+const MUS=new Audio('music/market.mp3');MUS.loop=true;MUS.preload='none';MUS.volume=0;
+let musOn=(()=>{try{return localStorage.getItem('saga-music')!=='off'}catch{return true}})(),musHeld=false;
+const musFade=(to,ms=900)=>{clearInterval(MUS._f);const from=MUS.volume,t0=performance.now();if(to>0&&MUS.paused)MUS.play().catch(()=>{});
+  MUS._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);MUS.volume=from+(to-from)*k;if(k>=1){clearInterval(MUS._f);if(to===0)MUS.pause()}},30)};
+const musSync=()=>{const want=musOn&&!musHeld&&!document.hidden&&musStarted;musFade(want?.32:0,want?1400:400);musBtn.classList.toggle('off',!musOn);musBtn.setAttribute('aria-label',musOn?'Turn music off':'Turn music on');musBtn.title=musOn?'Music: on':'Music: off'};
+let musStarted=false;const musBtn=document.createElement('button');musBtn.id='mus';musBtn.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg><i></i>';
+musBtn.onclick=e=>{e.stopPropagation();musOn=!musOn;try{localStorage.setItem('saga-music',musOn?'on':'off')}catch{}musStarted=true;musSync()};
+const musStart=e=>{if(musStarted||(e&&e.target&&e.target.closest&&e.target.closest('#mus')))return;musStarted=true;musSync()};
+['pointerdown','keydown'].forEach(t=>addEventListener(t,musStart,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',musSync);
+const musHold=on=>{musHeld=on;musSync()};
+function setHud(){hud.innerHTML='';hud.append(musBtn);musSync()}
 hud.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('hand')){armOn=!armOn;localStorage.setItem('saga-arm',armOn?'on':'off');setHud();rebuild();return}
   const sc=view.querySelector('.scene'),arm=sc&&sc.querySelector('.arm');if(arm&&b.dataset.to!==cur){arm.classList.add('push')}go(b.dataset.to)};
