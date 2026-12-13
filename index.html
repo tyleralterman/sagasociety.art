@@ -432,9 +432,9 @@ const kidsOf=p=>CONV.items.filter(x=>(x.under||'')===p&&!(x.hide&&shut(x)));cons
 const optBtn=x=>shut(x)?`<button class="opt locked" data-k="lock:${esc(x.id)}" aria-disabled="true"><span class="padlock" aria-hidden="true">🔒</span> ${esc(x.q)}</button>`:`<button class="opt${SEEN.has(x.id)?' seen':''}${x.lock?' secret':''}" data-k="${esc(x.id)}">${esc(x.q)}</button>`;
 function optsHTML(it,id){const out=[];if(it.go)out.push(`<button class="opt" data-k="go-apply">${E('q.go-apply')}</button>`);
   if(id==='start'){kidsOf('').forEach(x=>out.push(optBtn(x)));return out.join('')}
-  // after an answer: its follow-ups (if any), then one way out, "I have some other questions", back to the list it came from
+  // after an answer: its follow-ups (if any), then one way out, "I have some other questions", back to the main question list
   const kids=kidsOf(id),lvl=it.under||'';kids.forEach(x=>out.push(optBtn(x)));
-  out.push(`<button class="opt back" data-k="back:${esc(lvl)}">${E('about.other')}</button>`);
+  out.push(`<button class="opt back" data-k="back:">${E('about.other')}</button>`);
   return out.join('')}
 function levelHTML(lvl){const out=[];kidsOf(lvl).forEach(x=>out.push(optBtn(x)));
   if(lvl){const par=CONV.items.find(x=>x.id===lvl),up=par?(par.under||''):'';out.push(`<button class="opt back" data-k="back:${esc(up)}">${E('about.back')}</button>`)}
