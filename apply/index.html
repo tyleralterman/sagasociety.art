@@ -247,6 +247,7 @@ body.editing [data-t]{outline:1px dashed rgba(243,215,154,.7);outline-offset:3px
 #ed .qcard{border:1px solid #e4e0d8;border-radius:9px;padding:4px 12px 12px;margin:12px 0;background:#fbfaf7}
 #ed .qcard.kid{margin-left:22px;border-left:3px solid #d8c9a6}
 #ed .qcard.locked{background:#f6f2fb;border-color:#d9cdec}
+#ed .szl{display:grid;grid-template-columns:1fr 120px 42px auto;align-items:center;gap:8px;margin:8px 0}#ed .szl input{width:100%}#ed .szl b{font:600 12px system-ui;color:#555;text-align:right}
 #ed .trow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}
 #ed .trow label{margin:0;font-size:12px}
 #ed .trow select{font:13px system-ui,sans-serif;padding:4px 6px;border:1px solid #d9d4ca;border-radius:6px;background:#fff;max-width:100%}
@@ -284,6 +285,36 @@ a.lk{color:inherit;text-decoration:underline;text-decoration-color:rgba(233,201,
 @keyframes flap1{0%,100%{transform:none}12%{transform:rotate(62deg)}25%{transform:rotate(12deg)}38%{transform:rotate(66deg)}50%{transform:rotate(14deg)}64%{transform:rotate(48deg)}80%{transform:rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){.tdog .bb,.tdog .wg,.tdog.quirk .brow{animation:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* text sizes: each kind of text scales by --z-<kind> (set from the ✎ Text sizes sliders, saved as size.<kind>) */
+.sign{--fs:calc(max(12px,1.75cqh)*var(--z-sign,1))!important}
+.look-e .stone h1{font-size:calc(8.6cqh*var(--z-title,1))!important}
+.narrow .home h1{font-size:calc(40px*var(--z-title,1))!important}
+.look-e .stone .tag{font-size:calc(1.45cqh*var(--z-tag,1))!important}
+.narrow .home .tag{font-size:calc(12px*var(--z-tag,1))!important}
+.look-e .stone p{font-size:calc(1.72cqh*var(--z-para,1))!important}
+.narrow .home p{font-size:calc(15px*var(--z-para,1))!important}
+.narrow .home .brief{font-size:calc(13px*var(--z-para,1))!important}
+.look-e .stone dl{font-size:calc(1.55cqh*var(--z-dets,1))!important}
+.look-e .stone dt{font-size:calc(1.2cqh*var(--z-dets,1))!important}
+.narrow .home dl{font-size:calc(14px*var(--z-dets,1))!important}
+.narrow .home dt{font-size:calc(12px*var(--z-dets,1))!important}
+.sign .soon{font-size:calc(1.25cqh*var(--z-sign,1))!important}
+.wp{font-size:calc(11px*var(--z-sign,1))!important}
+.narrow .sign .soon{font-size:calc(10px*var(--z-sign,1))!important}
+.talk .who{font-size:calc(1.9cqh*var(--z-who,1))!important}
+.narrow .talk .who{font-size:calc(12px*var(--z-who,1))!important}
+.talk .line{font-size:calc(2.3cqh*var(--z-line,1))!important}
+.talk .more{font-size:calc(1.6cqh*var(--z-line,1))!important}
+.narrow .talk .line{font-size:calc(16px*var(--z-line,1))!important}
+.narrow .talk .more{font-size:calc(13px*var(--z-line,1))!important}
+.talk button.opt{font-size:calc(2cqh*var(--z-opt,1))!important}
+.narrow .talk button.opt{font-size:calc(15px*var(--z-opt,1))!important}
+.panel h2{font-size:calc(3.6cqh*var(--z-h2,1))!important}
+.narrow .panel h2{font-size:calc(22px*var(--z-h2,1))!important}
+.panel p{font-size:calc(2cqh*var(--z-ptext,1))!important}
+.apply small{font-size:calc(1.6cqh*var(--z-ptext,1))!important}
+.narrow .panel p{font-size:calc(15px*var(--z-ptext,1))!important}
+.narrow .apply small{font-size:calc(13px*var(--z-ptext,1))!important}
 </style></head><body><noscript><div style="max-width:640px;margin:40px auto;padding:0 20px;color:#f6eedb;font:18px/1.6 Georgia,serif"><h1>SAGA</h1><p><em>the Society for the Advancement of Games as Art</em></p><p>SAGA is a post-code club for people exploring the potential of games as art. We explore generative AI as a tool for even nontechnical amateurs to beam their wild visions directly into the computer. By the end of the semester, you will have built and showcased a playable demo.</p><p><b>When:</b> Thursdays, 6:30–8:30pm<br><b>Dates:</b> Jan 21 – Mar 4, 2027 · 6 sessions · no class Feb 11<br><b>Where:</b> Fractal Campus, 111 Conselyea St, Brooklyn</p><p><a style="color:#f3d79a" href="https://docs.google.com/forms/d/e/1FAIpQLSdmv2FNLd2ZzMbSUiTaM2xPZpl-r_8BUcrkXvaBYgb3ugansA/viewform">Apply here</a>. This site is a painted game; turn on JavaScript to walk through it.</p></div></noscript>
 <div id="view" aria-live="polite"></div>
 <nav id="hud" aria-label="Realms"></nav>
@@ -327,7 +358,7 @@ const TX0={'label.home':'Plaza','label.about':'About','label.manifesto':'Manifes
  'home.brief':'A club for making games as art · Thursdays from Jan 21 · Brooklyn',
  'mani.title':'Manifesto','mani.soon':'Being written. Coming soon.',
  'apply.title':'Apply','apply.soon':'The application form opens here soon.','apply.meta':'Thursdays · Jan 21 – Mar 4, 2027 · Fractal Campus, Brooklyn',
- 'about.name':'Tyler','about.back':'‹ Back','about.locked':'Locked until you ask more questions first','about.else':'What else would you like to know?','sign.soon':'Coming soon','about.more':'Click to continue',
+ 'about.name':'Tyler','size.title':'1','size.tag':'1','size.para':'1','size.dets':'1','size.sign':'1','size.who':'1','size.line':'1','size.opt':'1','size.h2':'1','size.ptext':'1','about.back':'‹ Back','about.locked':'Locked until you ask more questions first','about.else':'What else would you like to know?','sign.soon':'Coming soon','about.more':'Click to continue',
  'd.start':"Oh, hello there. I suppose you have questions....",
  'd.what':'SAGA is a post-code club for people exploring the potential of games as art.',
  'd.what2':'We use generative AI as a tool, so that even nontechnical amateurs can beam their wild visions directly into the computer.',
@@ -341,8 +372,9 @@ const TX0={'label.home':'Plaza','label.about':'About','label.manifesto':'Manifes
 const TXG=[['The plaza (home)',['home.title','home.tag','home.p','home.whenL','home.when','home.datesL','home.dates','home.whereL','home.where','home.brief']],
  ['Signs and buttons',['label.home','label.about','label.manifesto','label.apply','sign.soon']],
  ['Manifesto',['mani.title','mani.soon']],['Apply',['apply.title','apply.soon','apply.meta']],
+ ['Text sizes',['size.title','size.tag','size.para','size.dets','size.sign','size.who','size.line','size.opt','size.h2','size.ptext']],
  ['About: labels',['about.name','about.more','about.back','about.else','about.locked','q.go-apply']]];
-const TXN={'about.locked':'Message on a locked question','about.back':'Back button (in a branch)','about.else':'Line after Back','sign.soon':'Under the Manifesto sign','q.go-apply':'Button after “How do I join?”','home.brief':'Phone summary line','home.p':'Paragraph','home.whenL':'Label','home.datesL':'Label','home.whereL':'Label','about.more':'Continue hint','about.name':'Name tag'};
+const TXN={'size.title':'Plaza title','size.tag':'Plaza subtitle','size.para':'Plaza paragraph','size.dets':'Plaza When / Dates / Where','size.sign':'Signs','size.who':'About: name tag','size.line':'About: your words','size.opt':'About: questions','size.h2':'Manifesto and Apply titles','size.ptext':'Manifesto and Apply text','about.locked':'Message on a locked question','about.back':'Back button (in a branch)','about.else':'Line after Back','sign.soon':'Under the Manifesto sign','q.go-apply':'Button after “How do I join?”','home.brief':'Phone summary line','home.p':'Paragraph','home.whenL':'Label','home.datesL':'Label','home.whereL':'Label','about.more':'Continue hint','about.name':'Name tag'};
 const TX={...TX0};const E=k=>esc(TX[k]??'');
 // links in any text: [words](https://…) for another site, [words](#apply) for a realm here (#plaza #about #manifesto #apply)
 // a YouTube address standing alone (or written as [words](youtube address)) becomes a video in the reply
@@ -646,7 +678,8 @@ const putDraft=()=>{try{localStorage.setItem(DRAFT,JSON.stringify({tx:txOut(),co
 const dropDraft=()=>{try{localStorage.removeItem(DRAFT)}catch(e){}};
 const getDraft=()=>{try{const d=JSON.parse(localStorage.getItem(DRAFT)||'null');return d&&d.tx&&d.conv&&Array.isArray(d.conv.items)?d:null}catch(e){return null}};
 const applyTX=d=>{Object.keys(TX0).forEach(k=>{TX[k]=typeof d[k]==='string'&&d[k].trim()?d[k]:TX0[k]})};
-const refresh=()=>{setHud();rebuild()};
+const applySizes=()=>{Object.keys(TX0).forEach(k=>{if(!k.startsWith('size.'))return;const v=Math.max(.5,Math.min(2.5,parseFloat(TX[k])||1));document.body.style.setProperty('--z-'+k.slice(5),v)})};
+const refresh=()=>{applySizes();setHud();rebuild()};
 const nice=k=>{if(TXN[k])return TXN[k];const [g,x]=k.split('.');
   if(g==='label')return 'Sign: '+TX0[k];if(g==='q')return 'Question';
   if(g==='d')return x==='start'?'Greeting':x.endsWith('2')?'…continued':'Answer to “'+TX0['q.'+x]+'”';
@@ -656,7 +689,11 @@ function editor(){let ed=document.getElementById('ed');if(ed){ed.classList.toggl
   ed.innerHTML=`<header><b>Edit the words</b><small class="st"></small><button class="lnk" title="Make the selected words a link">Link</button><button class="save" disabled>Save</button><button class="x" aria-label="Close">✕</button></header><div class="body"></div>`;
   const body=ed.querySelector('.body');
   TXG.forEach(([g,ks],gi)=>{const d=document.createElement('details');if(gi===0)d.open=true;d.innerHTML=`<summary>${esc(g)}</summary>`;
-    ks.forEach(k=>{const l=document.createElement('label');l.innerHTML=`${esc(nice(k))}<i title="Back to the original">reset</i>`;const t=document.createElement('textarea');t.dataset.k=k;t.value=TX[k];t.rows=1;
+    ks.forEach(k=>{if(k.startsWith('size.')){const l=document.createElement('label');l.className='szl';const v=()=>Math.round((parseFloat(TX[k])||1)*100);
+        l.innerHTML=`<span>${esc(nice(k))}</span><input type="range" min="50" max="200" step="5" value="${v()}" aria-label="${esc(nice(k))} size"><b>${v()}%</b><i title="Back to 100%">reset</i>`;
+        const r=l.querySelector('input'),o=l.querySelector('b');const set=n=>{TX[k]=String(n/100);r.value=n;o.textContent=n+'%';l.classList.toggle('changed',n!==100);applySizes();const sc=view.querySelector('.scene');sc&&layout(sc);dirty(true)};
+        r.oninput=()=>set(+r.value);l.querySelector('i').onclick=()=>set(100);l.classList.toggle('changed',v()!==100);d.append(l);return}
+      const l=document.createElement('label');l.innerHTML=`${esc(nice(k))}<i title="Back to the original">reset</i>`;const t=document.createElement('textarea');t.dataset.k=k;t.value=TX[k];t.rows=1;
       const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};const mark=()=>l.classList.toggle('changed',TX[k]!==TX0[k]);
       t.oninput=()=>{TX[k]=t.value;fit();mark();document.querySelectorAll(`[data-t="${k}"]`).forEach(e=>e.innerHTML=/^(label|about|home\.title|home\.\w+L|mani\.title|apply\.title)/.test(k)?esc(t.value):rich(t.value));dirty(true);
         if(/^(label|d|q|about)\./.test(k)){clearTimeout(t._r);t._r=setTimeout(refresh,500)}else{const sc=view.querySelector('.scene');sc&&layout(sc)}};
@@ -725,6 +762,6 @@ function frames(){requestAnimationFrame(frames);if(!FR.parts)return;const dpr=de
     const key=Wd+'x'+Hd+'x'+Td;if(cv._k!==key){cv._k=key;drawFrame(cv,Wd,Hd,Td);cv.style.width=Wd/dpr+'px';cv.style.height=Hd/dpr+'px'}
     cv.style.transform=`translate(${L/dpr-pb.left-(par?par.clientLeft:0)}px,${Tp/dpr-pb.top-(par?par.clientTop:0)}px)`})}
 requestAnimationFrame(frames);
-setLook(look);route();
+setLook(look);applySizes();route();
 }
 </script></body></html>
