@@ -239,6 +239,14 @@ body.editing [data-t]{outline:1px dashed rgba(243,215,154,.7);outline-offset:3px
 .talk .media .pic{position:relative;padding:0;border:1px solid rgba(201,164,90,.55);background:none;cursor:zoom-in;border-radius:3px;overflow:hidden;height:14cqh;max-width:100%}
 .talk .media img{height:100%;width:auto;display:block}
 .talk .media video{max-height:22cqh;max-width:100%;border:1px solid rgba(201,164,90,.55);border-radius:3px;display:block}
+.talk .vid{position:relative;display:inline-block;cursor:pointer;line-height:0}
+.talk .vid .vplay{all:unset;position:absolute;left:50%;top:50%;translate:-50% -50%;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(14,10,24,.62);color:#f6eedb;border:1.5px solid rgba(243,215,154,.7);transition:opacity .15s,scale .15s;cursor:pointer}
+.talk .vid .vplay svg{margin-left:3px}.talk .vid:hover .vplay{scale:1.06}
+.talk .vid.on .vplay{opacity:0;pointer-events:none}
+.talk .vid .vfs{all:unset;position:absolute;right:6px;bottom:6px;width:26px;height:26px;display:grid;place-items:center;border-radius:4px;background:rgba(14,10,24,.55);color:#f6eedb;cursor:pointer;opacity:.85}
+.talk .vid.on .vfs{opacity:0;transition:opacity .3s .8s}.talk .vid.on:hover .vfs{opacity:.85;transition-delay:0s}
+.talk .vid.wait::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid rgba(246,238,219,.35);border-top-color:#f6eedb;animation:vspin .8s linear infinite}
+@keyframes vspin{to{transform:rotate(360deg)}}
 .talk .media .mag{position:absolute;right:5px;bottom:5px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(14,10,24,.78);color:#f3d79a;border:1px solid rgba(201,164,90,.7);transition:transform .2s}
 .talk .media .pic:hover .mag,.talk .media .pic:focus-visible .mag{transform:scale(1.15)}
 .narrow .talk .media .pic{height:96px}.narrow .talk .media video{max-height:160px}
@@ -422,7 +430,7 @@ const CONV0={greeting:TX0['d.start'],items:[
  {id:'join',q:TX0['q.join'],a:[TX0['d.join']],media:[],go:'apply'}]};
 let CONV=JSON.parse(JSON.stringify(CONV0));
 const okUrl=u=>typeof u==="string"&&(/^https:\/\//.test(u)||/^\/_blob\//.test(u)||/^\/media\/[\w.-]+$/.test(u));
-const mediaHTML=m=>!m||!m.length?'':`<div class="media">${m.filter(x=>okUrl(x.url)).map((x,i)=>/^video\//.test(x.type||'')?`<video src="${esc(x.url)}" controls playsinline preload="metadata"></video>`:`<button class="pic" data-src="${esc(x.url)}" aria-label="Enlarge picture"><img src="${esc(x.url)}" alt="${esc(x.alt||'')}"><span class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></button>`).join('')}</div>`;
+const mediaHTML=m=>!m||!m.length?'':`<div class="media">${m.filter(x=>okUrl(x.url)).map((x,i)=>/^video\//.test(x.type||'')?`<span class="vid"><video src="${esc(x.url)}#t=0.1" playsinline preload="metadata"></video><button class="vplay" aria-label="Play"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button><button class="vfs" aria-label="Full screen"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></span>`:`<button class="pic" data-src="${esc(x.url)}" aria-label="Enlarge picture"><img src="${esc(x.url)}" alt="${esc(x.alt||'')}"><span class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></button>`).join('')}</div>`;
 function lightbox(src){let lb=document.getElementById('lb');if(!lb){lb=document.createElement('div');lb.id='lb';lb.innerHTML='<img alt=""><button aria-label="Close">✕</button>';lb.onclick=()=>lb.classList.remove('on');addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});document.body.append(lb)}
   lb.querySelector('img').src=src;lb.classList.add('on')}
 // the conversation is a tree: a question can follow another (under), and one can stay hidden until enough questions
@@ -444,6 +452,12 @@ function denied(box,b){const pn=document.getElementById('view');b.classList.remo
 function talkLevel(box,lvl){clearInterval(box._tm);box._adv=null;const line=box.querySelector('.line'),opts=box.querySelector('.opts'),md=box.querySelector('.media');if(md)md.remove();
   line.onclick=null;opts.onclick=null;line.innerHTML=rich(TX['about.else']||'');const pseudo=lvl?CONV.items.find(x=>x.id===lvl):null;
   opts.innerHTML=levelHTML(lvl&&pseudo?lvl:'');opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;if(k.startsWith('lock:'))denied(box,b);else if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)});dispatchEvent(new Event('saga-layout'))}
+function wireVid(w){const v=w.querySelector('video'),pb=w.querySelector('.vplay'),fs=w.querySelector('.vfs');
+  const sync=()=>{w.classList.toggle('on',!v.paused);pb.setAttribute('aria-label',v.paused?'Play':'Pause')};
+  w.onclick=e=>{e.stopPropagation();if(e.target.closest('.vfs'))return;if(v.paused){document.querySelectorAll('.talk .vid video').forEach(o=>o!==v&&o.pause());v.play().catch(()=>{})}else v.pause()};
+  fs.onclick=e=>{e.stopPropagation();(v.requestFullscreen||v.webkitEnterFullscreen||v.webkitRequestFullscreen||(()=>{})).call(v)};
+  v.addEventListener('play',sync);v.addEventListener('pause',sync);v.addEventListener('ended',()=>{v.currentTime=0.1;sync()});
+  v.addEventListener('waiting',()=>w.classList.add('wait'));v.addEventListener('playing',()=>w.classList.remove('wait'));sync()}
 function talk(box,id,step=0){
   if(id==='go-apply'){go('apply');return}
   const it=id==='start'?{a:[CONV.greeting],media:[]}:CONV.items.find(x=>x.id===id);if(!it)return talk(box,'start');
@@ -453,7 +467,7 @@ function talk(box,id,step=0){
   const finish=()=>{done=true;clearInterval(tm);box._adv=null;line.innerHTML=rich(full);line.querySelectorAll('a').forEach(a=>a.onclick=e=>e.stopPropagation());
     if(!last){opts.innerHTML=`<span class="more">${E('about.more')}</span>`;line.onclick=()=>talk(box,id,step+1);opts.onclick=()=>talk(box,id,step+1);box._adv=()=>talk(box,id,step+1)}
     else{line.onclick=null;opts.onclick=null;line.insertAdjacentHTML('afterend',mediaHTML(it.media));
-      box.querySelectorAll('.media .pic').forEach(b=>b.onclick=e=>{e.stopPropagation();lightbox(b.dataset.src)});
+      box.querySelectorAll('.media .pic').forEach(b=>b.onclick=e=>{e.stopPropagation();lightbox(b.dataset.src)});box.querySelectorAll('.media .vid').forEach(wireVid);
       if(id!=='start')SEEN.add(id);opts.innerHTML=optsHTML(it,id);opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;
         if(k.startsWith('lock:'))denied(box,b);else if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)});
       const bs=opts.querySelectorAll('button:not(.locked)');if(bs.length===1&&opts.querySelectorAll('button').length===1)box._adv=()=>bs[0].click()}
