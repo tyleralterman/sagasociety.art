@@ -155,11 +155,12 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 /* the realm bar: every realm one tap away, on every screen */
 #hud{position:fixed;z-index:30;top:12px;right:14px;display:flex;gap:6px;align-items:center}
 #hud #mus{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:8px;cursor:pointer;line-height:1}
-#hud #mus .tt{width:58px;height:47px;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));transition:transform .2s}
+#hud #mus .tt{position:relative;display:block;width:62px;aspect-ratio:240/245;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));transition:transform .2s}
+#hud #mus .tt img{position:absolute;display:block;pointer-events:none}#hud #mus .tt-b{inset:0;width:100%;height:100%}
+#hud #mus .tt-d{left:3.71%;top:6.96%;width:77.08%;height:75.51%}
 #hud #mus:hover .tt{transform:translateY(-2px) rotate(-3deg)}#hud #mus:focus-visible .tt{outline:2px solid #f3d79a;outline-offset:3px;border-radius:6px}
-#hud #mus .disc{transform-box:fill-box;transform-origin:center}#hud #mus.playing .disc{animation:ttspin 1.8s linear infinite}
-#hud #mus .arm{transform-box:view-box;transform-origin:54px 11px;transform:rotate(-24deg);transition:transform .7s cubic-bezier(.3,1.4,.5,1)}#hud #mus.playing .arm{transform:rotate(0deg)}
-#hud #mus .led{fill:#5a1b14}#hud #mus.playing .led{fill:#ff5a3c;filter:drop-shadow(0 0 2px #ff5a3c)}
+#hud #mus.playing .tt-d{animation:ttspin 2s linear infinite}
+#hud #mus.playing .tt{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 10px rgba(255,200,90,.45))}
 #hud #mus .tt-hint{font:700 12px/1 Cinzel,Georgia,serif;letter-spacing:.08em;color:#fff4d8;background:rgba(14,10,24,.78);border:1px solid rgba(243,215,154,.7);border-radius:999px;padding:7px 11px;white-space:nowrap;text-shadow:0 1px 0 #000;display:none}
 #hud #mus.fresh .tt-hint,#hud #mus.off .tt-hint{display:block;animation:tthint 1.6s ease-in-out infinite}
 #hud #mus.off .tt-hint{animation:none;opacity:.8}
@@ -169,7 +170,7 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 @keyframes ttspin{to{transform:rotate(360deg)}}
 @keyframes tthint{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
 @keyframes ttnote{0%{opacity:0;transform:translate(0,6px) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translate(-14px,-26px) scale(1.1) rotate(-14deg)}}
-.narrow #hud #mus .tt{width:48px;height:39px}.narrow #hud #mus .tt-hint{font-size:10px;padding:6px 9px}
+.narrow #hud #mus .tt{width:52px}.narrow #hud #mus .tt-hint{font-size:10px;padding:6px 9px}
 @media(prefers-reduced-motion:reduce){#hud #mus .disc,#hud #mus .tt-hint,#hud #mus .tt-notes b{animation:none!important}}
 #hud button{border:0;cursor:pointer;height:32px;min-width:86px;padding:0 13px;background:url(img/enamel_plate.webp) center/100% 100% no-repeat;font:700 12px/1 Cinzel,Georgia,serif;letter-spacing:.1em;color:#f6eedb;text-shadow:0 1px 0 rgba(6,10,40,.55);filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));transition:transform .2s,filter .2s,opacity .2s}
 #hud button:hover,#hud button:focus-visible{transform:translateY(-1px);filter:drop-shadow(0 2px 4px rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,236,170,.7));outline:none}
@@ -215,6 +216,13 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .narrow .ui .apply.peek{top:auto}
 .drawer .grab{all:unset;position:absolute;z-index:2;top:10px;right:10px;height:26px;padding:0 11px;display:flex;align-items:center;gap:5px;border-radius:13px;background:rgba(201,164,90,.16);border:1px solid rgba(201,164,90,.6);font:700 11px/1 Cinzel,Georgia,serif;letter-spacing:.08em;color:#f3d79a;cursor:pointer}
 .drawer.peek .grab{animation:nudge 2.6s ease-in-out 1.5s infinite}
+.narrow .apply.drawer.peek:not(.seen){animation:applyglow 1.5s ease-in-out infinite}
+.narrow .apply.drawer.peek:not(.seen) h2{animation:applytext 1.5s ease-in-out infinite}
+.narrow .apply.drawer.peek:not(.seen) .grab{animation:applygrab 1.5s ease-in-out infinite;background:rgba(243,215,154,.9);color:#1a0f24;border-color:#fff1c9}
+@keyframes applyglow{0%,100%{box-shadow:0 0 6px 1px rgba(255,214,120,.35),0 0 0 0 rgba(255,214,120,0);transform:scale(1)}50%{box-shadow:0 0 34px 10px rgba(255,185,50,.9),0 0 0 3px rgba(255,220,120,1);transform:scale(1.03)}}
+@keyframes applytext{0%,100%{text-shadow:0 0 6px rgba(255,214,120,.4);scale:1}50%{text-shadow:0 0 18px rgba(255,226,150,1),0 0 4px #fff;scale:1.08}}
+@keyframes applygrab{0%,100%{box-shadow:0 0 0 0 rgba(255,226,150,.7)}50%{box-shadow:0 0 0 7px rgba(255,226,150,0)}}
+@media(prefers-reduced-motion:reduce){.narrow .apply.drawer.peek:not(.seen),.narrow .apply.drawer.peek:not(.seen) h2{animation:none;box-shadow:0 0 24px 6px rgba(255,205,100,.8)}}
 @keyframes nudge{0%,70%,100%{transform:none}80%{transform:translateY(-3px)}90%{transform:translateY(1px)}}
 .drawer::before{content:"";position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(201,164,90,.5)}
 .narrow .home .brief{margin:2px 0 0;font:600 13px/1.4 Spectral,Georgia,serif;color:#f6eedb;text-align:center}
@@ -631,8 +639,8 @@ function updWp(sc){if(!sc.isConnected||sc._top===undefined)return;const st=sc.qu
 function pannable(sc,st,ui,r){
   let p=null,vx=0,vy=0;const arm=()=>sc.querySelector('.arm');
   const drawers=()=>sc.querySelectorAll('.drawer');
-  const peek=on=>{let ch=0;drawers().forEach(d=>{if(d.classList.contains('peek')!==on)ch=1;d.classList.toggle('peek',on);const g=d.querySelector('.grab');if(g)g.innerHTML=on?'More ▾':'Less ▴'});if(ch)setTimeout(()=>sc.isConnected&&layoutPan(sc),480)};
-  drawers().forEach(d=>{const g=document.createElement('button');g.className='grab';g.innerHTML='More ▾';g.setAttribute('aria-label','Show more');d.prepend(g);
+  const peek=on=>{let ch=0;drawers().forEach(d=>{if(!on&&d.classList.contains('apply')){d.classList.add('seen');try{localStorage.setItem('saga-apply-seen','1')}catch{}}if(d.classList.contains('peek')!==on)ch=1;d.classList.toggle('peek',on);const g=d.querySelector('.grab');if(g)g.innerHTML=on?'More ▾':'Less ▴'});if(ch)setTimeout(()=>sc.isConnected&&layoutPan(sc),480)};
+  drawers().forEach(d=>{try{if(d.classList.contains('apply')&&localStorage.getItem('saga-apply-seen'))d.classList.add('seen')}catch{}const g=document.createElement('button');g.className='grab';g.innerHTML='More ▾';g.setAttribute('aria-label','Show more');d.prepend(g);
     g.onclick=e=>{e.stopPropagation();peek(!d.classList.contains('peek'))};d.addEventListener('click',()=>{if(d.classList.contains('peek'))peek(false)})});
   ui.querySelectorAll('.wp').forEach(b=>b.onclick=()=>{sc._moved=1;const w=r.ways[+b.dataset.i],c=w.poly.reduce((a,q)=>a+q[0]/w.poly.length,0);panTo(sc,c,800)});
   st.addEventListener('pointerdown',e=>{if(e.button>0)return;cancelAnimationFrame(sc._raf);const t=performance.now();
@@ -659,15 +667,7 @@ let musOn=(()=>{try{return localStorage.getItem('saga-music')!=='off'}catch{retu
 const musFade=(to,ms=900)=>{clearInterval(MUS._f);const from=MUS.volume,t0=performance.now();if(to>0&&MUS.paused)MUS.play().catch(()=>{});
   MUS._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);MUS.volume=from+(to-from)*k;if(k>=1){clearInterval(MUS._f);if(to===0)MUS.pause()}},30)};
 const musSync=()=>{const want=musOn&&!musHeld&&!document.hidden&&musStarted;musFade(want?.32:0,want?1400:400);musBtn.classList.toggle('off',!musOn);musBtn.classList.toggle('playing',want);musBtn.classList.toggle('fresh',!musStarted);musBtn.setAttribute('aria-label',musOn?'Turn music off':'Turn music on');musBtn.title=musOn?'Music: on':'Music: off'};
-let musStarted=false;const musBtn=document.createElement('button');musBtn.id='mus';musBtn.innerHTML=`<span class="tt-hint" aria-hidden="true">♪ Play music</span><svg class="tt" viewBox="0 0 64 52" aria-hidden="true">
-  <rect x="1.5" y="3" width="61" height="47" rx="6" fill="#6b3a1f" stroke="#2a140a" stroke-width="1.5"/><rect x="4" y="5.5" width="56" height="42" rx="4" fill="#8a4d29"/>
-  <g class="disc"><circle cx="26" cy="26.5" r="19" fill="#141018" stroke="#000" stroke-width="1"/>
-   <circle cx="26" cy="26.5" r="15.5" fill="none" stroke="#2c2632" stroke-width=".7"/><circle cx="26" cy="26.5" r="12.5" fill="none" stroke="#2c2632" stroke-width=".7"/><circle cx="26" cy="26.5" r="9.5" fill="none" stroke="#2c2632" stroke-width=".7"/>
-   <path d="M14 18a15 15 0 0 1 9-5" stroke="rgba(255,255,255,.28)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-   <circle cx="26" cy="26.5" r="6.2" fill="#d9a441"/><path d="M26 20.3a6.2 6.2 0 0 1 6.2 6.2H26z" fill="#b8402e"/><circle cx="26" cy="26.5" r="1.1" fill="#141018"/></g>
-  <circle cx="54" cy="11" r="4" fill="#c9c2b4" stroke="#4a4038" stroke-width="1"/>
-  <g class="arm"><path d="M54 11 L52 34 L44 41" stroke="#e8e1d2" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="40.5" y="38.5" width="6" height="4" rx="1" transform="rotate(40 43.5 40.5)" fill="#e8e1d2" stroke="#4a4038" stroke-width=".6"/></g>
-  <circle cx="56" cy="44" r="1.6" class="led"/></svg><span class="tt-notes" aria-hidden="true"><b>♪</b><b>♫</b><b>♪</b></span>`;
+let musStarted=false;const musBtn=document.createElement('button');musBtn.id='mus';musBtn.innerHTML=`<span class="tt-hint" aria-hidden="true">♪ Play music</span><span class="tt"><img class="tt-b" src="img/tt_base.webp" alt=""><img class="tt-d" src="img/tt_disc.webp" alt=""></span><span class="tt-notes" aria-hidden="true"><b>♪</b><b>♫</b><b>♪</b></span>`;
 musBtn.onclick=e=>{e.stopPropagation();musOn=musStarted?!musOn:true;try{localStorage.setItem('saga-music',musOn?'on':'off')}catch{}musStarted=true;musSync()};
 const musStart=e=>{if(musStarted||(e&&e.target&&e.target.closest&&e.target.closest('#mus')))return;musStarted=true;musSync()};
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,musStart,{capture:true,passive:true}));
