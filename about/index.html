@@ -109,10 +109,11 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .apply a{color:#f3d79a}
 .apply small{display:block;margin-top:1cqh;font-size:1.6cqh;color:#cdbf9f}
 .apply .meta{font-size:1.7cqh;color:#cdbf9f}
-/* the panels sit inside the game's skill-card frame, nine-sliced (img/frame9.png: corners 160x200, window 100 in from every edge);
-   the frame reaches outward so its inner edge meets the panel edge, no gap */
-.panel{border:0;box-shadow:0 18px 46px rgba(0,0,0,.5);background:rgba(14,10,24,.9);--fk:.055cqh;
-  border-image:url(img/frame9.png) 200 160 fill/calc(200*var(--fk)) calc(160*var(--fk))/calc(100*var(--fk)) stretch;border-image-source:url(img/frame9.png);border-image-slice:200 160;border-image-width:calc(200*var(--fk)) calc(160*var(--fk));border-image-outset:calc(100*var(--fk));border-image-repeat:stretch}
+/* the panels sit inside the game's skill-card frame (img/frame9.png: corners 160x200, window 100 in from every edge), drawn by
+   frames() on a canvas beside each panel at whole device pixels, so it stretches to any size with no seams; --ft is its thickness */
+.panel{border:0;box-shadow:0 18px 46px rgba(0,0,0,.5);background:rgba(14,10,24,.9);--ft:5.5cqh}
+.panel>.ftp{position:absolute;left:0;top:0;width:var(--ft);height:0;visibility:hidden;pointer-events:none}
+.ui>canvas.fr,canvas.fr{position:absolute;z-index:5;pointer-events:none;left:0;top:0}
 .apply{padding:2.4cqh 0 0}
 .apply h2{order:0}.apply small{order:1;margin:0 0 1cqh}.apply iframe{order:2;border-radius:0;margin-top:0}.apply .ph{order:2;margin:0}
 /* about: the man himself, and the Explore's speech */
@@ -124,6 +125,10 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .talk .line{font-size:2.3cqh;line-height:1.45;min-height:3.4em;margin:.6cqh 0 1.2cqh;cursor:pointer}
 .talk .opts{display:grid;grid-template-columns:minmax(0,1fr);gap:.8cqh 1.4cqh}
 .talk button.opt{all:unset;cursor:pointer;font-size:2cqh;line-height:1.3;color:#f3d79a;padding:.6cqh 1cqh;border-left:2px solid rgba(201,164,90,.5);transition:background .2s,border-color .2s}
+.talk button.opt.seen{color:#cdbf9f;opacity:.72}
+.talk button.opt.secret{color:#ffe7a8;border-left-color:#f3d79a;text-shadow:0 0 10px rgba(255,220,140,.55);animation:secretIn .9s ease-out}
+.talk button.opt.back{font-style:italic;color:#cdbf9f;border-left-color:transparent}
+@keyframes secretIn{from{opacity:0;transform:translateX(-6px)}}
 .talk button.opt:hover,.talk button.opt:focus-visible{background:rgba(201,164,90,.14);border-color:#f3d79a}
 .talk button.opt::before{content:"› ";color:#c9a45a}
 .talk .more{font-size:1.6cqh;color:#b9ab8c;font-style:italic}
@@ -171,7 +176,7 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .narrow #hud button{min-width:0;flex:1 1 auto;max-width:120px;height:34px;padding:0 9px;font-size:10.5px;letter-spacing:.05em;white-space:nowrap}
 .narrow #hud{gap:4px}
 .narrow #hud .hand{flex:0 0 34px;width:34px}
-.narrow .panel{--fk:.2px}
+.narrow .panel{--ft:20px}
 .narrow .ui .sheet{left:24px;right:24px;bottom:calc(24px + env(safe-area-inset-bottom))}
 .narrow .ui .apply{bottom:calc(24px + env(safe-area-inset-bottom));padding:16px 0 0}
 /* phones: the painting is a world you drag to look around; the words sit in a drawer */
@@ -231,6 +236,11 @@ body.editing [data-t]{outline:1px dashed rgba(243,215,154,.7);outline-offset:3px
 #lb.on{display:grid}#lb img{max-width:94vw;max-height:92vh;border-radius:3px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 #lb button{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(201,164,90,.7);background:rgba(14,10,24,.8);color:#f3d79a;font-size:18px;cursor:pointer}
 #ed .qcard{border:1px solid #e4e0d8;border-radius:9px;padding:4px 12px 12px;margin:12px 0;background:#fbfaf7}
+#ed .qcard.kid{margin-left:22px;border-left:3px solid #d8c9a6}
+#ed .qcard.locked{background:#f6f2fb;border-color:#d9cdec}
+#ed .trow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}
+#ed .trow label{margin:0;font-size:12px}
+#ed .trow select{font:13px system-ui,sans-serif;padding:4px 6px;border:1px solid #d9d4ca;border-radius:6px;background:#fff;max-width:100%}
 #ed .qhead{display:flex;align-items:center;gap:6px;margin-top:8px}
 #ed .qhead b{flex:1;font-size:12px;color:#7a7468;font-weight:600}
 #ed .qhead button,#ed .mrow button{padding:5px 8px;font-size:12px}
@@ -308,7 +318,7 @@ const TX0={'label.home':'Plaza','label.about':'About','label.manifesto':'Manifes
  'home.brief':'A club for making games as art · Thursdays from Jan 21 · Brooklyn',
  'mani.title':'Manifesto','mani.soon':'Being written. Coming soon.',
  'apply.title':'Apply','apply.soon':'The application form opens here soon.','apply.meta':'Thursdays · Jan 21 – Mar 4, 2027 · Fractal Campus, Brooklyn',
- 'about.name':'Tyler','sign.soon':'Coming soon','about.more':'Click to continue',
+ 'about.name':'Tyler','about.back':'‹ Back','about.else':'What else would you like to know?','sign.soon':'Coming soon','about.more':'Click to continue',
  'd.start':"Oh, hello there. I suppose you have questions....",
  'd.what':'SAGA is a post-code club for people exploring the potential of games as art.',
  'd.what2':'We use generative AI as a tool, so that even nontechnical amateurs can beam their wild visions directly into the computer.',
@@ -322,8 +332,8 @@ const TX0={'label.home':'Plaza','label.about':'About','label.manifesto':'Manifes
 const TXG=[['The plaza (home)',['home.title','home.tag','home.p','home.whenL','home.when','home.datesL','home.dates','home.whereL','home.where','home.brief']],
  ['Signs and buttons',['label.home','label.about','label.manifesto','label.apply','sign.soon']],
  ['Manifesto',['mani.title','mani.soon']],['Apply',['apply.title','apply.soon','apply.meta']],
- ['About: labels',['about.name','about.more','q.go-apply']]];
-const TXN={'sign.soon':'Under the Manifesto sign','q.go-apply':'Button after “How do I join?”','home.brief':'Phone summary line','home.p':'Paragraph','home.whenL':'Label','home.datesL':'Label','home.whereL':'Label','about.more':'Continue hint','about.name':'Name tag'};
+ ['About: labels',['about.name','about.more','about.back','about.else','q.go-apply']]];
+const TXN={'about.back':'Back button (in a branch)','about.else':'Line after Back','sign.soon':'Under the Manifesto sign','q.go-apply':'Button after “How do I join?”','home.brief':'Phone summary line','home.p':'Paragraph','home.whenL':'Label','home.datesL':'Label','home.whereL':'Label','about.more':'Continue hint','about.name':'Name tag'};
 const TX={...TX0};const E=k=>esc(TX[k]??'');
 // links in any text: [words](https://…) for another site, [words](#apply) for a realm here (#plaza #about #manifesto #apply)
 const rich=s=>esc(s??'').replace(/\[([^\]]+)\]\(((?:https:\/\/|mailto:)[^\s)]+|#[a-z]+)\)/g,(m,t,u)=>`<a class="lk" href="${u}"${u[0]==='#'?'':' target="_blank" rel="noopener"'}>${t}</a>`);
@@ -363,6 +373,20 @@ const okUrl=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^\/_blob\//.test(u)
 const mediaHTML=m=>!m||!m.length?'':`<div class="media">${m.filter(x=>okUrl(x.url)).map((x,i)=>/^video\//.test(x.type||'')?`<video src="${esc(x.url)}" controls playsinline preload="metadata"></video>`:`<button class="pic" data-src="${esc(x.url)}" aria-label="Enlarge picture"><img src="${esc(x.url)}" alt="${esc(x.alt||'')}"><span class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span></button>`).join('')}</div>`;
 function lightbox(src){let lb=document.getElementById('lb');if(!lb){lb=document.createElement('div');lb.id='lb';lb.innerHTML='<img alt=""><button aria-label="Close">✕</button>';lb.onclick=()=>lb.classList.remove('on');addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});document.body.append(lb)}
   lb.querySelector('img').src=src;lb.classList.add('on')}
+// the conversation is a tree: a question can follow another (under), and one can stay hidden until enough questions
+// have been asked (lock); asked questions are remembered for this visit and shown dimmer
+const SEEN=new Set();
+const kidsOf=p=>CONV.items.filter(x=>(x.under||'')===p&&(!x.lock||SEEN.size>=x.lock));
+const optBtn=x=>`<button class="opt${SEEN.has(x.id)?' seen':''}${x.lock?' secret':''}" data-k="${esc(x.id)}">${esc(x.q)}</button>`;
+function optsHTML(it,id){const out=[];if(it.go)out.push(`<button class="opt" data-k="go-apply">${E('q.go-apply')}</button>`);
+  if(id==='start'){kidsOf('').forEach(x=>out.push(optBtn(x)));return out.join('')}
+  const kids=kidsOf(id),lvl=it.under||'';kids.forEach(x=>out.push(optBtn(x)));
+  kidsOf(lvl).filter(x=>x.id!==id).forEach(x=>out.push(optBtn(x)));
+  if(lvl){const par=CONV.items.find(x=>x.id===lvl),up=par?(par.under||''):'';out.push(`<button class="opt back" data-k="back:${esc(up)}">${E('about.back')}</button>`)}
+  return out.join('')}
+function talkLevel(box,lvl){const line=box.querySelector('.line'),opts=box.querySelector('.opts'),md=box.querySelector('.media');if(md)md.remove();
+  line.onclick=null;opts.onclick=null;line.innerHTML=rich(TX['about.else']||'');const pseudo=lvl?CONV.items.find(x=>x.id===lvl):null;
+  opts.innerHTML=lvl&&pseudo?optsHTML(pseudo,lvl):optsHTML({},'start');opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)});dispatchEvent(new Event('saga-layout'))}
 function talk(box,id,step=0){
   if(id==='go-apply'){go('apply');return}
   const it=id==='start'?{a:[CONV.greeting],media:[]}:CONV.items.find(x=>x.id===id);if(!it)return talk(box,'start');
@@ -373,8 +397,8 @@ function talk(box,id,step=0){
     if(!last){opts.innerHTML=`<span class="more">${E('about.more')}</span>`;line.onclick=()=>talk(box,id,step+1);opts.onclick=()=>talk(box,id,step+1)}
     else{line.onclick=null;opts.onclick=null;line.insertAdjacentHTML('afterend',mediaHTML(it.media));
       box.querySelectorAll('.media .pic').forEach(b=>b.onclick=e=>{e.stopPropagation();lightbox(b.dataset.src)});
-      const os=(it.go?[`<button class="opt" data-k="go-apply">${E('q.go-apply')}</button>`]:[]).concat(CONV.items.filter(x=>x.id!==id).map(x=>`<button class="opt" data-k="${esc(x.id)}">${esc(x.q)}</button>`));
-      opts.innerHTML=os.join('');opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();talk(box,b.dataset.k)})}
+      if(id!=='start')SEEN.add(id);opts.innerHTML=optsHTML(it,id);opts.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;
+        if(k.startsWith('back:'))talkLevel(box,k.slice(5));else talk(box,k)})}
     dispatchEvent(new Event('saga-layout'))};
   const tm=setInterval(()=>{i+=2;line.textContent=flat.slice(0,i);if(i>=flat.length)finish()},18);
   line.onclick=()=>{if(!done)finish()};
@@ -572,7 +596,7 @@ function convEditor(body,dirty){const d=document.createElement('details');d.open
   const area=(v,on)=>{const t=document.createElement('textarea');t.rows=1;t.value=v;const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};t.oninput=()=>{on(t.value);fit();changed()};setTimeout(fit,30);return t};
   const render=()=>{d.querySelectorAll(':scope>:not(summary)').forEach(e=>e.remove());
     const gl=document.createElement('label');gl.textContent='Greeting (what you say first)';d.append(gl,area(CONV.greeting,v=>CONV.greeting=v));
-    CONV.items.forEach((it,ix)=>{const c=document.createElement('div');c.className='qcard';
+    CONV.items.forEach((it,ix)=>{const c=document.createElement('div');c.className='qcard'+(it.under?' kid':'')+(it.lock?' locked':'');
       c.innerHTML=`<div class="qhead"><b>Question ${ix+1}</b><button class="up" aria-label="Move up">↑</button><button class="dn" aria-label="Move down">↓</button><button class="del">Delete</button></div>`;
       const ql=document.createElement('label');ql.textContent='Question';const al=document.createElement('label');al.textContent='Your answer';
       const ah=document.createElement('p');ah.className='hint2';ah.textContent='Leave a blank line to split the answer into steps (visitors tap to continue).';
@@ -586,7 +610,14 @@ function convEditor(body,dirty){const d=document.createElement('details');d.open
           catch(e){up.textContent=(e&&e.message)||'Upload failed';setTimeout(drawMedia,2500)}};
         mr.append(up,fi)};
       drawMedia();
-      c.append(ql,area(it.q,v=>it.q=v),al,area(it.a.join('\n\n'),v=>it.a=v.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)),ah,mr);
+      const tr=document.createElement('div');tr.className='trow';
+      const fsel=document.createElement('select');const anc=id=>{let p=id,n=0;while(p&&n++<50){if(p===it.id)return true;const q=CONV.items.find(x=>x.id===p);p=q&&q.under}return false};
+      fsel.innerHTML=`<option value="">At the start</option>`+CONV.items.filter(x=>x.id!==it.id&&!anc(x.id)).map(x=>`<option value="${esc(x.id)}"${(it.under||'')===x.id?' selected':''}>After “${esc(plain(x.q).slice(0,40))}”</option>`).join('');
+      fsel.onchange=()=>{it.under=fsel.value;render();changed()};
+      const lk=document.createElement('select');lk.innerHTML=[0,1,2,3,4,5,6].map(n=>`<option value="${n}"${(it.lock||0)===n?' selected':''}>${n?'Hidden until '+n+' asked':'Always shown'}</option>`).join('');
+      lk.onchange=()=>{it.lock=+lk.value;changed()};
+      const fl=document.createElement('label');fl.textContent='Shows up';tr.append(fl,fsel,lk);
+      c.append(tr,ql,area(it.q,v=>it.q=v),al,area(it.a.join('\n\n'),v=>it.a=v.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)),ah,mr);
       c.querySelector('.up').onclick=()=>{if(ix>0){CONV.items.splice(ix-1,0,CONV.items.splice(ix,1)[0]);render();changed()}};
       c.querySelector('.dn').onclick=()=>{if(ix<CONV.items.length-1){CONV.items.splice(ix+1,0,CONV.items.splice(ix,1)[0]);render();changed()}};
       c.querySelector('.del').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Really delete?';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('sure')}},3500);return}CONV.items.splice(ix,1);render();changed()};
@@ -648,13 +679,38 @@ const _setHud=setHud;setHud=function(){_setHud();if(owner&&db)hud.insertAdjacent
 hud.addEventListener('click',e=>{if(e.target.closest('.pen')){e.stopImmediatePropagation();editor()}},true);
 (async()=>{try{if(!window.claude||!claude.use)return;const user=await claude.use('user');owner=user?!!(await user.isOwner()):false;db=await claude.use('db');if(!db)return;
   db.doc('site/conv').onSnapshot(s=>{if(document.body.classList.contains('editing'))return;const d=s.exists?s.data():null;
-    if(d&&Array.isArray(d.items)){CONV={greeting:typeof d.greeting==='string'?d.greeting:CONV0.greeting,items:d.items.filter(x=>x&&x.id&&typeof x.q==='string').map(x=>({id:String(x.id),q:x.q,a:(Array.isArray(x.a)?x.a:[]).filter(t=>typeof t==='string'),media:(Array.isArray(x.media)?x.media:[]).filter(m=>m&&okUrl(m.url)),go:x.go==='apply'?'apply':undefined}))};if(cur==='about')rebuild()}},()=>{});
+    if(d&&Array.isArray(d.items)){CONV={greeting:typeof d.greeting==='string'?d.greeting:CONV0.greeting,items:d.items.filter(x=>x&&x.id&&typeof x.q==='string').map(x=>({id:String(x.id),q:x.q,a:(Array.isArray(x.a)?x.a:[]).filter(t=>typeof t==='string'),media:(Array.isArray(x.media)?x.media:[]).filter(m=>m&&okUrl(m.url)),go:x.go==='apply'?'apply':undefined,under:typeof x.under==='string'?x.under:'',lock:Math.max(0,Math.min(20,parseInt(x.lock)||0))}))};if(cur==='about')rebuild()}},()=>{});
   assetsNS=await claude.use('assets').catch(()=>null);
   db.doc('site/text').onSnapshot(s=>{const d=s.exists?s.data():{};saved=d;if(document.body.classList.contains('editing'))return;applyTX(d);refresh()},()=>{});
   if(owner){setHud();const dr=getDraft();if(dr){setTimeout(async()=>{applyTX(dr.tx);CONV=dr.conv;refresh();
     try{await db.doc('site/text').set(dr.tx);await db.doc('site/conv').set(JSON.parse(JSON.stringify(dr.conv)));saved=dr.tx;dropDraft()}catch(e){}
     editor();const s=document.querySelector('#ed .st');if(s)s.textContent='Restored your unsaved words ✓'},700)}}}catch(e){}})();
 window.__ed=()=>{owner=true;db={doc:()=>({set:async()=>{}})};assetsNS={upload:async f=>({id:'x',url:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/280px-PNG_transparency_demonstration_1.png',contentType:f.type})};setHud()};
+
+// ---- the frame: nine slices cut once into their own bitmaps (no bleeding between slices), drawn at whole device pixels,
+// edges under corners with a pixel of overlap; re-drawn only when a panel's size or the pixel density changes ----
+const FR={img:null,parts:null};
+(()=>{const im=new Image();im.src='img/frame9.png';im.onload=async()=>{const C=[160,40,160],R=[200,40,200],xs=[0,160,200],ys=[0,200,240],P={};
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){if(r===1&&c===1)continue;P[r+''+c]=await createImageBitmap(im,xs[c],ys[r],C[c],R[r])}FR.parts=P;FR.img=im}})();
+function drawFrame(cv,Wd,Hd,Td){cv.width=Wd;cv.height=Hd;const x=cv.getContext('2d'),P=FR.parts;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  const s=Td/100,cw=Math.round(160*s),ch=Math.round(200*s),mw=Wd-2*cw,mh=Hd-2*ch;
+  if(mw>0){x.drawImage(P['01'],cw-1,0,mw+2,ch);x.drawImage(P['21'],cw-1,Hd-ch,mw+2,ch)}
+  if(mh>0){x.drawImage(P['10'],0,ch-1,cw,mh+2);x.drawImage(P['12'],Wd-cw,ch-1,cw,mh+2)}
+  const cw2=Math.min(cw,Math.floor(Wd/2)),ch2=Math.min(ch,Math.floor(Hd/2));
+  x.drawImage(P['00'],0,0,160*cw2/cw,200*ch2/ch,0,0,cw2,ch2);x.drawImage(P['02'],160-160*cw2/cw,0,160*cw2/cw,200*ch2/ch,Wd-cw2,0,cw2,ch2);
+  x.drawImage(P['20'],0,200-200*ch2/ch,160*cw2/cw,200*ch2/ch,0,Hd-ch2,cw2,ch2);x.drawImage(P['22'],160-160*cw2/cw,200-200*ch2/ch,160*cw2/cw,200*ch2/ch,Wd-cw2,Hd-ch2,cw2,ch2)}
+function frames(){requestAnimationFrame(frames);if(!FR.parts)return;const dpr=devicePixelRatio||1;
+  document.querySelectorAll('canvas.fr').forEach(cv=>{if(!cv._p||!cv._p.isConnected||cv._p.previousElementSibling!==cv)cv.remove()});
+  document.querySelectorAll('#view .panel').forEach(pn=>{let cv=pn.previousElementSibling;if(!cv||!cv.classList.contains('fr')){cv=document.createElement('canvas');cv.className='fr';cv.setAttribute('aria-hidden','true');pn.before(cv);cv._p=pn}
+    let pr=pn.querySelector(':scope>.ftp');if(!pr){pr=document.createElement('i');pr.className='ftp';pn.prepend(pr)}
+    const r=pn.getBoundingClientRect(),par=cv.offsetParent,pb=par?par.getBoundingClientRect():{left:0,top:0};
+    const vis=getComputedStyle(pn);if(vis.display==='none'||r.width<2){cv.style.display='none';return}cv.style.display='';cv.style.opacity=vis.opacity;
+    const T=pr.getBoundingClientRect().width,Td=Math.round(T*dpr);
+    // the window lands on the panel's edges, snapped to device pixels
+    const L=Math.round(r.left*dpr)-Td+1,Tp=Math.round(r.top*dpr)-Td+1,Rr=Math.round(r.right*dpr)+Td-1,B=Math.round(r.bottom*dpr)+Td-1,Wd=Rr-L,Hd=B-Tp;
+    const key=Wd+'x'+Hd+'x'+Td;if(cv._k!==key){cv._k=key;drawFrame(cv,Wd,Hd,Td);cv.style.width=Wd/dpr+'px';cv.style.height=Hd/dpr+'px'}
+    cv.style.transform=`translate(${L/dpr-pb.left-(par?par.clientLeft:0)}px,${Tp/dpr-pb.top-(par?par.clientTop:0)}px)`})}
+requestAnimationFrame(frames);
 setLook(look);route();
 }
 </script></body></html>
