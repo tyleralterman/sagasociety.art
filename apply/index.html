@@ -494,7 +494,10 @@ function wireVid(w){const v=w.querySelector('video'),pb=w.querySelector('.vplay'
   const sync=()=>{w.classList.toggle('on',!v.paused);pb.setAttribute('aria-label',v.paused?'Play':'Pause')};
   w.onclick=e=>{e.stopPropagation();if(e.target.closest('.vfs'))return;if(v.paused){document.querySelectorAll('.talk .vid video').forEach(o=>o!==v&&o.pause());v.play().catch(()=>{})}else v.pause()};
   fs.onclick=e=>{e.stopPropagation();(v.requestFullscreen||v.webkitEnterFullscreen||v.webkitRequestFullscreen||(()=>{})).call(v)};
-  v.addEventListener('play',()=>{sync();musHold(true)});v.addEventListener('pause',()=>{sync();musHold(false)});v.addEventListener('ended',()=>{v.currentTime=0.1;sync()});
+  // a clip with its own sound fades the music out until it stops; a silent clip (a gif) leaves the music playing
+  const loud=()=>v.mozHasAudio||(v.audioTracks&&v.audioTracks.length>0)||v.webkitAudioDecodedByteCount>0;
+  v.addEventListener('play',()=>{sync();clearInterval(v._ah);let n=0;const chk=()=>{if(v.paused||loud()||++n>10)clearInterval(v._ah);if(!v.paused&&!v._held&&loud()){v._held=1;musHold(true)}};chk();v._ah=setInterval(chk,120)});
+  v.addEventListener('pause',()=>{sync();clearInterval(v._ah);if(v._held){v._held=0;musHold(false)}});v.addEventListener('ended',()=>{v.currentTime=0.1;sync()});
   v.addEventListener('waiting',()=>w.classList.add('wait'));v.addEventListener('playing',()=>w.classList.remove('wait'));sync()}
 function talk(box,id,step=0){
   if(id==='go-apply'){go('apply');return}
