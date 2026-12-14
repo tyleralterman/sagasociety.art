@@ -28,6 +28,10 @@
 html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Spectral,Georgia,serif;overflow:hidden}
 #view{position:fixed;inset:0;overflow:hidden}
 .scene{position:absolute;inset:0;transition:opacity .6s ease,filter .6s ease}
+/* dragging across the painting must not select it: a selected painting shows as a flat blue sheet. The words stay selectable */
+.scene,.stage,.stage img,.bloom,.arm,.sign,#hud{-webkit-user-select:none;user-select:none}
+.scene img{-webkit-user-drag:none}
+.scene .content,.scene .content *{-webkit-user-select:text;user-select:text}
 .scene.leaving{opacity:0;filter:brightness(1.6) saturate(1.2)}
 .scene.entering{opacity:0}
 .scene.entering .stage{transform:scale(1.06)}
