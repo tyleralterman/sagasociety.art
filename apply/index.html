@@ -121,6 +121,12 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .ui>canvas.fr,canvas.fr{position:absolute;z-index:5;pointer-events:none;left:0;top:0}
 .apply{padding:2.4cqh 0 0}
 .apply h2{order:0}.apply small{order:1;margin:0 0 1cqh}.apply iframe{order:2;border-radius:0;margin-top:0}.apply .ph{order:2;margin:0}
+/* Apply scrolls as one piece: the title, the note and the whole form move together, with no second scroller inside (fitForm) */
+.apply{padding:0;height:70cqh;top:57%}
+.apsc{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+.apsc>*,.apply .apsc>iframe{flex:none}.apsc>h2{padding-top:2.4cqh}.apsc>iframe{display:block;height:6700px}.apsc>.ph{flex:1}
+.apsc::-webkit-scrollbar{width:12px}.apsc::-webkit-scrollbar-track{background:#1a1226}.apsc::-webkit-scrollbar-thumb{background:#c9a45a;border:2px solid #1a1226;border-radius:7px;min-height:44px}.apsc::-webkit-scrollbar-thumb:hover{background:#f3d79a}
+@supports not selector(::-webkit-scrollbar){.apsc{scrollbar-color:#c9a45a #1a1226}}
 /* about: the man himself, and the Explore's speech */
 .tdog{position:absolute;z-index:5;left:34%;bottom:6%;height:68.6%;aspect-ratio:872/1478;translate:-50% 0;filter:drop-shadow(1cqh .4cqh 1.2cqh rgba(60,30,40,.35));animation:breathe 5s ease-in-out infinite;transform-origin:50% 100%;pointer-events:none}
 @keyframes breathe{50%{transform:scaleY(1.008) translateY(-.2%)}}
@@ -219,6 +225,7 @@ html,body{margin:0;height:100%;background:#0d0a14;color:#f6eedb;font:17px/1.5 Sp
 .narrow .panel{--ft:20px}
 .narrow .ui .sheet{left:24px;right:24px;bottom:calc(24px + env(safe-area-inset-bottom))}
 .narrow .ui .apply{bottom:calc(24px + env(safe-area-inset-bottom));padding:16px 0 0}
+.narrow .ui .apply{padding:0}.narrow .apsc>h2{position:sticky;top:0;z-index:1;padding:16px 0 8px;margin:0;background:#150f20}
 /* phones: the painting is a world you drag to look around; the words sit in a drawer */
 .narrow .stage{translate:calc(-50% + var(--px,0px)) calc(-50% + var(--py,0px));touch-action:none;cursor:grab}
 .narrow .stage:active{cursor:grabbing}
@@ -466,7 +473,7 @@ const homeNarrowHTML=()=>`<div class="content panel sheet home drawer peek fade"
 <p data-t="home.p">${Rx('home.p')}</p>
 <dl><div><dt data-t="home.whenL">${E('home.whenL')}</dt><dd data-t="home.when">${Rx('home.when')}</dd></div><div><dt data-t="home.datesL">${E('home.datesL')}</dt><dd data-t="home.dates">${Rx('home.dates')}</dd></div><div><dt data-t="home.whereL">${E('home.whereL')}</dt><dd data-t="home.where">${Rx('home.where')}</dd></div></dl></div>`;
 const maniHTML=()=>`<div class="content panel mani fade"><h2 data-t="mani.title">${E('mani.title')}</h2><p class="soon" data-t="mani.soon">${Rx('mani.soon')}</p></div>`;
-const applyHTML=()=>`<div class="content panel apply fade"><h2 data-t="apply.title">${E('apply.title')}</h2>${FORM?`<iframe src="${esc(FORM)}" title="Application form" loading="lazy"></iframe><small>Form not showing? <a href="${esc(FORM_OPEN||FORM)}" target="_blank" rel="noopener">Open it in a new tab</a>.</small>`:`<div class="ph"><p data-t="apply.soon">${Rx('apply.soon')}</p><p class="meta" data-t="apply.meta">${Rx('apply.meta')}</p></div>`}</div>`;
+const applyHTML=()=>`<div class="content panel apply fade"><div class="apsc"><h2 data-t="apply.title">${E('apply.title')}</h2>${FORM?`<iframe src="${esc(FORM)}" title="Application form" loading="lazy"></iframe><small>Form not showing? <a href="${esc(FORM_OPEN||FORM)}" target="_blank" rel="noopener">Open it in a new tab</a>.</small>`:`<div class="ph"><p data-t="apply.soon">${Rx('apply.soon')}</p><p class="meta" data-t="apply.meta">${Rx('apply.meta')}</p></div>`}</div></div>`;
 // the About dialogue: an Explore with T-Dog (draft lines for T-Dog to edit)
 const D={
  start:{t:"Ah, a traveler. Welcome to the labyrinth. I'm T-Dog, and I run SAGA. Ask me anything.",o:['what','make','code','where','when','join']},
@@ -577,6 +584,7 @@ function build(id){
       const leave=()=>{if(arm){reach(arm,centre(st.querySelector(`.sign[data-i="${i}"]`)),true);arm.classList.add('push')}go(w.to,c)};
       if(N){sc._lock=1;hot(i,true);setTimeout(leave,420)}else leave()})});
   if(N)pannable(sc,st,ui,r);
+  if(id==='apply')wireForm(sc);
   if(id==='about')talk(sc.querySelector('.talk'),'start');if(id==='about')poopSoon(true);
   return sc;
 }
@@ -662,6 +670,19 @@ function fitLines(sc){const p=sc.querySelector('.stone p');if(!p)return;p.style.
 function wordBoxes(sc,only){const out=[];(only?[only]:[...sc.querySelectorAll('.content')]).forEach(c=>{
   if(c.classList.contains('panel')||document.body.matches('.look-d')){const b=box(c);if(document.body.classList.contains('look-e')&&c.classList.contains('stone')){const e=b.h*.12;out.push({x:b.x-e*2,y:b.y-e,w:b.w+e*4,h:b.h+e*2})}else out.push(b);return}
   const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.textContent.trim())continue;const r=document.createRange();r.selectNodeContents(n);[...r.getClientRects()].forEach(q=>{if(q.width>1)out.push({x:q.left,y:q.top,w:q.width,h:q.height})})}});return out}
+// the Google Form is given its full height, so the panel is the only thing that scrolls. Its height can't be read from here (another
+// site), so these are its measured heights by width (12/24, signed in), plus room for error notes and long answers. Measure again if questions change
+const FORMH=[[260,8910],[300,8074],[342,7402],[390,6958],[440,6526],[519,6166],[600,5882],[680,5672],[760,5616]];
+function fitForm(f){const w=f.clientWidth;if(!w)return;let i=FORMH.findIndex(p=>p[0]>=w);if(i<0)i=FORMH.length-1;const b=FORMH[i],a=FORMH[Math.max(0,i-1)];
+  const h=a===b?b[1]:b[1]+(a[1]-b[1])*(b[0]-w)/(b[0]-a[0]);f.style.height=Math.round(h+300)+'px'}
+function wireForm(sc){const f=sc.querySelector('.apsc iframe');if(!f)return;let n=0;
+  if(window.ResizeObserver)new ResizeObserver(()=>fitForm(f)).observe(f.parentNode);requestAnimationFrame(()=>fitForm(f));
+  f.addEventListener('load',()=>{if(n++)f.parentNode.scrollTop=0})} // sending it loads a short thank-you page: go up to where it shows
+// the wheel and the arrow keys scroll the words from anywhere on the page, not only with the pointer over them
+const scroller=()=>[...view.querySelectorAll('.apsc,.talk')].find(e=>e.scrollHeight>e.clientHeight+2&&/auto|scroll/.test(getComputedStyle(e).overflowY)&&!e.closest('.peek,.low'));
+addEventListener('wheel',e=>{if(e.ctrlKey||!e.deltaY||(e.target.closest&&e.target.closest('.apsc,.talk,#ed,#lb')))return;const s=scroller();if(s)s.scrollTop+=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?s.clientHeight:1)},{passive:true});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented)return;const a=document.activeElement;if(a&&a!==document.body&&!a.matches('.content'))return;const s=scroller();if(!s)return;
+  const pg=s.clientHeight*.85,d={ArrowDown:60,ArrowUp:-60,PageDown:pg,PageUp:-pg,' ':e.shiftKey?-pg:pg,Home:-1e6,End:1e6}[e.key];if(d){e.preventDefault();s.scrollBy({top:d,behavior:e.key.startsWith('Arrow')||RM.matches?'auto':'smooth'})}});
 // ---- phones: drag the painting, aim at an opening to see through it, tap to step in ----
 const FOCUS={home:.5,about:.34,manifesto:.5,apply:.5};
 function layoutPan(sc){
@@ -703,7 +724,7 @@ function updWp(sc){if(!sc.isConnected||sc._top===undefined)return;const st=sc.qu
 function pannable(sc,st,ui,r){
   let p=null,vx=0,vy=0;const arm=()=>sc.querySelector('.arm');
   const drawers=()=>sc.querySelectorAll('.drawer');
-  const peek=on=>{let ch=0;drawers().forEach(d=>{if(!on&&d.classList.contains('apply')){d.classList.add('seen');try{localStorage.setItem('saga-apply-seen','1')}catch{}}if(d.classList.contains('peek')!==on)ch=1;d.classList.toggle('peek',on);const g=d.querySelector('.grab');if(g)g.innerHTML=on?'More ▾':'Less ▴'});if(ch)setTimeout(()=>sc.isConnected&&layoutPan(sc),480)};
+  const peek=on=>{let ch=0;drawers().forEach(d=>{if(!on&&d.classList.contains('apply')){d.classList.add('seen');try{localStorage.setItem('saga-apply-seen','1')}catch{}}if(d.classList.contains('peek')!==on)ch=1;d.classList.toggle('peek',on);if(on&&d.querySelector('.apsc'))d.querySelector('.apsc').scrollTop=0;const g=d.querySelector('.grab');if(g)g.innerHTML=on?'More ▾':'Less ▴'});if(ch)setTimeout(()=>sc.isConnected&&layoutPan(sc),480)};
   drawers().forEach(d=>{try{if(d.classList.contains('apply')&&localStorage.getItem('saga-apply-seen'))d.classList.add('seen')}catch{}const g=document.createElement('button');g.className='grab';g.innerHTML='More ▾';g.setAttribute('aria-label','Show more');d.prepend(g);
     g.onclick=e=>{e.stopPropagation();peek(!d.classList.contains('peek'))};d.addEventListener('click',()=>{if(d.classList.contains('peek'))peek(false)})});
   const tk=ui.querySelector('.talk'),toTdog=()=>{const t=st.querySelector('.tdog');if(!t)return;const b=box(t),m=b.x+b.w/2;if(m<0||m>sc._right)panTo(sc,FOCUS[sc.dataset.id]||.5,800)};
